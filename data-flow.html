@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BizJet Data Flow</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <h1>BizJet</h1>
+    <span class="sep">/</span>
+    <span class="sub">Architecture</span>
+    <div class="controls">
+      <button onclick="diagram.resetView()">Reset</button>
+      <button onclick="diagram.fitAll()">Fit</button>
+    </div>
+  </div>
+  <div class="nav-tabs" id="navTabs"></div>
+</div>
+
+<div class="viewport" id="viewport">
+<div class="canvas" id="canvas">
+<svg class="lines-layer" id="svg"></svg>
+
+
+<!-- ═══════════════════════════════ SECTION 1: Request Lifecycle ═══════════════ -->
+<div class="sec-label" style="left:60px; top:20px;">Request Lifecycle — 12 Steps</div>
+
+<div class="h-bar" style="left:60px; top:15px; width:1800px; height:26px;
+     border-color: rgba(59,130,246,0.2); background: var(--blue-dim);">
+  <div class="h-label" style="color:var(--blue); font-size:9px;">Typical API Request Flow</div>
+</div>
+
+<!-- Row 1 (y:55, left-to-right) -->
+<div class="box frontend-box compact" id="b-r1" style="left:60px; top:55px; width:130px;">
+  <div class="box-header">
+    <span class="box-icon">🖱️</span>
+    <span class="box-title">Component</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list"><li>User action</li></ul>
+  </div>
+</div>
+
+<div class="box frontend-box compact" id="b-r2" style="left:210px; top:55px; width:130px;">
+  <div class="box-header">
+    <span class="box-icon">🔌</span>
+    <span class="box-title">Service Client</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list"><li>API call</li></ul>
+  </div>
+</div>
+
+<div class="box frontend-box compact" id="b-r3" style="left:360px; top:55px; width:130px;">
+  <div class="box-header">
+    <span class="box-icon">📡</span>
+    <span class="box-title">Axios</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list"><li>HTTP + JWT</li></ul>
+  </div>
+</div>
+
+<div class="box mw-box compact" id="b-r4" style="left:510px; top:55px; width:130px;">
+  <div class="box-header">
+    <span class="box-icon">🌐</span>
+    <span class="box-title">HTTP / REST</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list"><li>/api/v1/*</li></ul>
+  </div>
+</div>
+
+<div class="box mw-box compact" id="b-r5" style="left:660px; top:55px; width:130px;">
+  <div class="box-header">
+    <span class="box-icon">🛡️</span>
+    <span class="box-title">Auth MW</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list"><li>JWT validate</li></ul>
+  </div>
+</div>
+
+<div class="box service-box compact" id="b-r6" style="left:810px; top:55px; width:130px;">
+  <div class="box-header">
+    <span class="box-icon">🛣️</span>
+    <span class="box-title">Route Handler</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list"><li>FastAPI router</li></ul>
+  </div>
+</div>
+
+<!-- Row 2 (y:160, right-to-left — return path) -->
+<div class="box service-box compact" id="b-r7" style="left:810px; top:160px; width:130px;">
+  <div class="box-header">
+    <span class="box-icon">🔌</span>
+    <span class="box-title">DI Container</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list"><li>Inject services</li></ul>
+  </div>
+</div>
+
+<div class="box service-box compact" id="b-r8" style="left:660px; top:160px; width:130px;">
+  <div class="box-header">
+    <span class="box-icon">⚙️</span>
+    <span class="box-title">Service Layer</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list"><li>Business logic</li></ul>
+  </div>
+</div>
+
+<div class="box db-box compact" id="b-r9" style="left:510px; top:160px; width:130px;">
+  <div class="box-header">
+    <span class="box-icon">📦</span>
+    <span class="box-title">DAO Layer</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list"><li>Data access</li></ul>
+  </div>
+</div>
+
+<div class="box db-box compact" id="b-r10" style="left:360px; top:160px; width:130px;">
+  <div class="box-header">
+    <span class="box-icon">🐘</span>
+    <span class="box-title">SQLAlchemy</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list"><li>Async query</li></ul>
+  </div>
+</div>
+
+<div class="box mw-box compact" id="b-r11" style="left:210px; top:160px; width:130px;">
+  <div class="box-header">
+    <span class="box-icon">📋</span>
+    <span class="box-title">Pydantic</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list"><li>Serialize</li></ul>
+  </div>
+</div>
+
+<div class="box frontend-box compact" id="b-r12" style="left:60px; top:160px; width:130px;">
+  <div class="box-header">
+    <span class="box-icon">🔄</span>
+    <span class="box-title">React Query</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list"><li>Cache + render</li></ul>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ SECTION 2: File Upload Flow ════════════════ -->
+<div class="sec-label" style="left:60px; top:290px;">File Upload Flow</div>
+
+<div class="h-bar" style="left:60px; top:285px; width:1200px; height:26px;
+     border-color: rgba(52,211,153,0.2); background: var(--green-dim);">
+  <div class="h-label" style="color:var(--green); font-size:9px;">S3 Presigned Upload Pipeline</div>
+</div>
+
+<div class="box frontend-box compact" id="b-f1" style="left:60px; top:320px; width:130px;">
+  <div class="box-header">
+    <span class="box-icon">📎</span>
+    <span class="box-title">File Select</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list"><li>User picks file</li></ul>
+  </div>
+</div>
+
+<div class="box service-box compact" id="b-f2" style="left:210px; top:320px; width:140px;">
+  <div class="box-header">
+    <span class="box-icon">🔗</span>
+    <span class="box-title">Get Presigned</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list"><li>GET /files/upload</li></ul>
+  </div>
+</div>
+
+<div class="box ext-box compact" id="b-f3" style="left:370px; top:320px; width:130px;">
+  <div class="box-header">
+    <span class="box-icon">☁️</span>
+    <span class="box-title">S3 Upload</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list"><li>Direct to S3</li></ul>
+  </div>
+</div>
+
+<div class="box ext-box compact" id="b-f4" style="left:520px; top:320px; width:140px;">
+  <div class="box-header">
+    <span class="box-icon">⚡</span>
+    <span class="box-title">EventBridge</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list"><li>S3 event trigger</li></ul>
+  </div>
+</div>
+
+<div class="box service-box compact" id="b-f5" style="left:680px; top:320px; width:130px;">
+  <div class="box-header">
+    <span class="box-icon">🔔</span>
+    <span class="box-title">Webhook</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list"><li>POST /webhook</li></ul>
+  </div>
+</div>
+
+<div class="box db-box compact" id="b-f6" style="left:830px; top:320px; width:130px;">
+  <div class="box-header">
+    <span class="box-icon">💾</span>
+    <span class="box-title">DB Entry</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list"><li>File metadata</li></ul>
+  </div>
+</div>
+
+<div class="box frontend-box compact" id="b-f7" style="left:980px; top:320px; width:130px;">
+  <div class="box-header">
+    <span class="box-icon">✅</span>
+    <span class="box-title">Confirm</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list"><li>POST /files</li></ul>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ SECTION 3: Webhook Handling ════════════════ -->
+<div class="sec-label" style="left:60px; top:450px;">Webhook Handling — 3 Sources</div>
+
+<div class="h-bar" style="left:60px; top:445px; width:1200px; height:26px;
+     border-color: rgba(248,113,113,0.3); background: var(--red-dim);">
+  <div class="h-label" style="color:var(--red); font-size:9px;">Inbound Webhooks — Svix Verified</div>
+</div>
+
+<div class="box ext-box" id="b-wh-clerk" style="left:60px; top:480px; width:200px;"
+     data-tip="Clerk dispatches webhooks on user and org lifecycle events.|Svix-signed for verification. Syncs local user/org records.">
+  <div class="box-header">
+    <span class="box-icon">🔑</span>
+    <span class="box-title">Clerk Webhooks</span>
+    <span class="box-badge">user.* | org.*</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>User created/updated/deleted</li>
+      <li>Org membership changes</li>
+      <li>Role assignments</li>
+    </ul>
+  </div>
+</div>
+
+<div class="box ext-box" id="b-wh-stripe" style="left:290px; top:480px; width:200px;"
+     data-tip="Stripe webhooks for billing events. Subscription status, payment success/failure, invoice generation.">
+  <div class="box-header">
+    <span class="box-icon">💳</span>
+    <span class="box-title">Stripe Webhooks</span>
+    <span class="box-badge">invoice.* | sub.*</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Subscription changes</li>
+      <li>Payment events</li>
+      <li>Invoice updates</li>
+    </ul>
+  </div>
+</div>
+
+<div class="box ext-box" id="b-wh-s3" style="left:520px; top:480px; width:210px;"
+     data-tip="AWS EventBridge captures S3 upload completion events. Triggers file processing pipeline.|Creates DB entry and initiates vector embedding for RAG.">
+  <div class="box-header">
+    <span class="box-icon">☁️</span>
+    <span class="box-title">S3 EventBridge</span>
+    <span class="box-badge">s3:ObjectCreated</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>File upload complete</li>
+      <li>Triggers processing</li>
+      <li>Metadata extraction</li>
+    </ul>
+  </div>
+</div>
+
+<div class="box service-box" id="b-wh-handler" style="left:780px; top:480px; width:200px;"
+     data-tip="Central webhook handler. Verifies Svix HMAC signature, routes events to appropriate service handlers.|Idempotent — safe to retry.">
+  <div class="box-header">
+    <span class="box-icon">⚙️</span>
+    <span class="box-title">Webhook Handler</span>
+    <span class="box-badge">Svix Verify</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Signature verification</li>
+      <li>Event routing</li>
+      <li>Idempotency check</li>
+      <li>Error recovery</li>
+    </ul>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ SECTION 4: State Sync ═════════════════════ -->
+<div class="sec-label" style="left:60px; top:635px;">Frontend State Synchronization</div>
+
+<div class="h-bar" style="left:60px; top:630px; width:1200px; height:26px;
+     border-color: rgba(167,139,250,0.2); background: var(--purple-dim);">
+  <div class="h-label" style="color:var(--purple); font-size:9px;">Cache Invalidation & State Management</div>
+</div>
+
+<div class="box module-box" id="b-ss-rq" style="left:60px; top:665px; width:220px;"
+     data-tip="React Query manages server state cache. Automatic background refetch, stale-while-revalidate strategy.|Mutations trigger cache invalidation for affected queries.">
+  <div class="box-header">
+    <span class="box-icon">🔄</span>
+    <span class="box-title">React Query Cache</span>
+    <span class="box-badge">Server State</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Automatic refetch</li>
+      <li>Stale-while-revalidate</li>
+      <li>Optimistic updates</li>
+      <li>Query invalidation</li>
+    </ul>
+  </div>
+</div>
+
+<div class="box module-box" id="b-ss-zustand" style="left:310px; top:665px; width:220px;"
+     data-tip="Zustand stores manage client-side UI state. Chat history, active project tab, unsaved schedule edits.|Separate from server state — no network calls.">
+  <div class="box-header">
+    <span class="box-icon">📦</span>
+    <span class="box-title">Zustand Stores</span>
+    <span class="box-badge">UI State</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>useChatStore</li>
+      <li>useProjectTabStore</li>
+      <li>useScheduleEditsStore</li>
+      <li>Persistent state</li>
+    </ul>
+  </div>
+</div>
+
+<div class="box module-box" id="b-ss-org" style="left:560px; top:665px; width:240px;"
+     data-tip="Handles organization switching. When user changes org, clears all React Query caches and resets Zustand stores.|Prevents showing data from previous org.">
+  <div class="box-header">
+    <span class="box-icon">🏢</span>
+    <span class="box-title">OrgChangeCacheHandler</span>
+    <span class="box-badge">Cross-Org</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Detects org switch</li>
+      <li>Clears all caches</li>
+      <li>Resets UI state</li>
+      <li>Prevents stale data</li>
+    </ul>
+  </div>
+</div>
+
+
+</div><!-- canvas -->
+</div><!-- viewport -->
+
+<div class="zoom-badge" id="zoomBadge">100%</div>
+<div class="tooltip" id="tooltip"></div>
+
+<script src="diagram.js"></script>
+<script>
+/* ── Page init ─────────────────────────────────── */
+renderNav('data-flow');
+const diagram = initDiagram({ initialScale: 0.75, initialX: 40, initialY: 10, fitScale: 0.62, fitX: 30, fitY: 0 });
+initTooltips();
+
+/* ── Draw all edges ───────────────────────────── */
+window.addEventListener('load', () => {
+  const svg = document.getElementById('svg');
+  const $ = id => document.getElementById(id);
+
+  // ── Request Lifecycle: Row 1 (left-to-right) ──
+  drawArrow(svg, 'b-r1', 'b-r2', rc($('b-r1')), lc($('b-r2')), 'var(--blue)');
+  drawArrow(svg, 'b-r2', 'b-r3', rc($('b-r2')), lc($('b-r3')), 'var(--blue)');
+  drawArrow(svg, 'b-r3', 'b-r4', rc($('b-r3')), lc($('b-r4')), 'var(--green)');
+  drawArrow(svg, 'b-r4', 'b-r5', rc($('b-r4')), lc($('b-r5')), 'var(--yellow)');
+  drawArrow(svg, 'b-r5', 'b-r6', rc($('b-r5')), lc($('b-r6')), 'var(--green)');
+
+  // Row 1 → Row 2 (vertical drop)
+  drawArrow(svg, 'b-r6', 'b-r7', bc($('b-r6')), tc($('b-r7')), 'var(--green)');
+
+  // ── Request Lifecycle: Row 2 (right-to-left) ──
+  drawArrow(svg, 'b-r7', 'b-r8', lc($('b-r7')), rc($('b-r8')), 'var(--green)');
+  drawArrow(svg, 'b-r8', 'b-r9', lc($('b-r8')), rc($('b-r9')), 'var(--orange)');
+  drawArrow(svg, 'b-r9', 'b-r10', lc($('b-r9')), rc($('b-r10')), 'var(--orange)');
+  drawArrow(svg, 'b-r10', 'b-r11', lc($('b-r10')), rc($('b-r11')), 'var(--purple)');
+  drawArrow(svg, 'b-r11', 'b-r12', lc($('b-r11')), rc($('b-r12')), 'var(--blue)');
+
+  // ── File Upload Flow (left-to-right chain) ──
+  drawArrow(svg, 'b-f1', 'b-f2', rc($('b-f1')), lc($('b-f2')), 'var(--blue)');
+  drawArrow(svg, 'b-f2', 'b-f3', rc($('b-f2')), lc($('b-f3')), 'var(--green)');
+  drawArrow(svg, 'b-f3', 'b-f4', rc($('b-f3')), lc($('b-f4')), 'var(--pink)');
+  drawArrow(svg, 'b-f4', 'b-f5', rc($('b-f4')), lc($('b-f5')), 'var(--red)');
+  drawArrow(svg, 'b-f5', 'b-f6', rc($('b-f5')), lc($('b-f6')), 'var(--orange)');
+  drawArrow(svg, 'b-f6', 'b-f7', rc($('b-f6')), lc($('b-f7')), 'var(--blue)');
+
+  // ── Webhook Flows (3 sources → handler) ──
+  drawArrow(svg, 'b-wh-clerk', 'b-wh-handler', rc($('b-wh-clerk')), lc($('b-wh-handler')), 'var(--red)');
+  drawArrow(svg, 'b-wh-stripe', 'b-wh-handler', rc($('b-wh-stripe')), lc($('b-wh-handler')), 'var(--red)');
+  drawArrow(svg, 'b-wh-s3', 'b-wh-handler', rc($('b-wh-s3')), lc($('b-wh-handler')), 'var(--red)');
+
+  // ── State Sync (dashed connections) ──
+  drawArrow(svg, 'b-ss-rq', 'b-ss-zustand', rc($('b-ss-rq')), lc($('b-ss-zustand')), 'var(--purple)', true);
+  drawArrow(svg, 'b-ss-org', 'b-ss-rq', lc($('b-ss-org')), rc($('b-ss-rq')), 'var(--orange)', true);
+  drawArrow(svg, 'b-ss-org', 'b-ss-zustand', lc($('b-ss-org')), rc($('b-ss-zustand')), 'var(--orange)', true);
+
+  initSelection();
+  diagram.apply();
+});
+</script>
+</body>
+</html>

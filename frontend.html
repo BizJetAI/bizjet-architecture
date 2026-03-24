@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BizJet Frontend Architecture</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <h1>BizJet</h1>
+    <span class="sep">/</span>
+    <span class="sub">Architecture</span>
+    <div class="controls">
+      <button onclick="diagram.resetView()">Reset</button>
+      <button onclick="diagram.fitAll()">Fit</button>
+    </div>
+  </div>
+  <div class="nav-tabs" id="navTabs"></div>
+</div>
+
+<div class="viewport" id="viewport">
+<div class="canvas" id="canvas">
+<svg class="lines-layer" id="svg"></svg>
+
+
+<!-- ═══════════════════════════════ TIER 1: App Router ══════════════════ -->
+<div class="sec-label" style="left:60px; top:20px;">App Router &mdash; Pages</div>
+
+<div class="h-bar" style="left:60px; top:15px; width:1500px; height:26px;
+     border-color: rgba(59,130,246,0.2); background: rgba(59,130,246,0.03);">
+  <div class="h-label" style="color:var(--blue); font-size:9px;">Next.js 15 App Router &middot; Turbopack &middot; SSR + Client</div>
+</div>
+
+<!-- /projects -->
+<div class="box frontend-box compact" id="b-p-projects" style="left:60px; top:50px; width:145px;">
+  <div class="box-header">
+    <span class="box-icon">📁</span>
+    <span class="box-title">/projects</span>
+    <span class="box-badge">CRUD</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Project list & detail</li>
+      <li>Settings panel</li>
+    </ul>
+  </div>
+</div>
+
+<!-- /todos -->
+<div class="box frontend-box compact" id="b-p-todos" style="left:220px; top:50px; width:140px;">
+  <div class="box-header">
+    <span class="box-icon">✅</span>
+    <span class="box-title">/todos</span>
+    <span class="box-badge">CRUD</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Todo board</li>
+      <li>Filters & sorting</li>
+    </ul>
+  </div>
+</div>
+
+<!-- /leads -->
+<div class="box frontend-box compact" id="b-p-leads" style="left:375px; top:50px; width:140px;">
+  <div class="box-header">
+    <span class="box-icon">🎯</span>
+    <span class="box-title">/leads</span>
+    <span class="box-badge">CRUD</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Lead pipeline</li>
+      <li>Status tracking</li>
+    </ul>
+  </div>
+</div>
+
+<!-- /contacts -->
+<div class="box frontend-box compact" id="b-p-contacts" style="left:530px; top:50px; width:140px;">
+  <div class="box-header">
+    <span class="box-icon">👤</span>
+    <span class="box-title">/contacts</span>
+    <span class="box-badge">CRUD</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Contact directory</li>
+      <li>Trade filtering</li>
+    </ul>
+  </div>
+</div>
+
+<!-- /business-profile -->
+<div class="box frontend-box compact" id="b-p-profile" style="left:685px; top:50px; width:160px;">
+  <div class="box-header">
+    <span class="box-icon">🏢</span>
+    <span class="box-title">/business-profile</span>
+    <span class="box-badge">Settings</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Company info</li>
+      <li>Org settings</li>
+    </ul>
+  </div>
+</div>
+
+<!-- /billing -->
+<div class="box frontend-box compact" id="b-p-billing" style="left:860px; top:50px; width:140px;">
+  <div class="box-header">
+    <span class="box-icon">💳</span>
+    <span class="box-title">/billing</span>
+    <span class="box-badge">Stripe</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Subscription mgmt</li>
+      <li>Payment history</li>
+    </ul>
+  </div>
+</div>
+
+<!-- /sign-in -->
+<div class="box frontend-box compact" id="b-p-signin" style="left:1015px; top:50px; width:140px;">
+  <div class="box-header">
+    <span class="box-icon">🔐</span>
+    <span class="box-title">/sign-in</span>
+    <span class="box-badge">Clerk</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Auth flow</li>
+      <li>SSO support</li>
+    </ul>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ TIER 2: Components ══════════════════ -->
+<div class="sec-label" style="left:60px; top:190px;">Components &mdash; Feature Modules</div>
+
+<div class="h-bar" style="left:60px; top:185px; width:1500px; height:26px;
+     border-color: rgba(59,130,246,0.2); background: rgba(59,130,246,0.03);">
+  <div class="h-label" style="color:var(--blue); font-size:9px;">React 19 Components &middot; Feature-Organized</div>
+</div>
+
+<!-- Row 1 -->
+
+<!-- Layout -->
+<div class="box frontend-box" id="b-c-layout" style="left:60px; top:220px; width:160px;">
+  <div class="box-header">
+    <span class="box-icon">📐</span>
+    <span class="box-title">Layout</span>
+    <span class="box-badge">Shell</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>AppShell</li>
+      <li>Navigation bar</li>
+      <li>Sidebar container</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Sidebar -->
+<div class="box frontend-box" id="b-c-sidebar" style="left:235px; top:220px; width:160px;">
+  <div class="box-header">
+    <span class="box-icon">📑</span>
+    <span class="box-title">Sidebar</span>
+    <span class="box-badge">Nav</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Project nav</li>
+      <li>Org switcher</li>
+      <li>Quick actions</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Projects -->
+<div class="box frontend-box" id="b-c-projects" style="left:410px; top:220px; width:170px;">
+  <div class="box-header">
+    <span class="box-icon">📁</span>
+    <span class="box-title">Projects</span>
+    <span class="box-badge">16 components</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>ProjectCard</li>
+      <li>ProjectDetail</li>
+      <li>EstimateView</li>
+      <li>ScheduleGantt</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Todos -->
+<div class="box frontend-box" id="b-c-todos" style="left:595px; top:220px; width:170px;">
+  <div class="box-header">
+    <span class="box-icon">✅</span>
+    <span class="box-title">Todos</span>
+    <span class="box-badge">12 components</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>TodoList</li>
+      <li>TodoCard</li>
+      <li>TodoFilters</li>
+      <li>AssigneeSelect</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Row 2 -->
+
+<!-- Leads -->
+<div class="box frontend-box" id="b-c-leads" style="left:60px; top:340px; width:170px;">
+  <div class="box-header">
+    <span class="box-icon">🎯</span>
+    <span class="box-title">Leads</span>
+    <span class="box-badge">10 components</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>LeadPipeline</li>
+      <li>LeadCard</li>
+      <li>StatusBadge</li>
+      <li>FollowUpTimer</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Contacts -->
+<div class="box frontend-box" id="b-c-contacts" style="left:245px; top:340px; width:170px;">
+  <div class="box-header">
+    <span class="box-icon">👤</span>
+    <span class="box-title">Contacts</span>
+    <span class="box-badge">8 components</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>ContactList</li>
+      <li>ContactForm</li>
+      <li>TradeFilter</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Home -->
+<div class="box frontend-box" id="b-c-home" style="left:430px; top:340px; width:160px;">
+  <div class="box-header">
+    <span class="box-icon">🏠</span>
+    <span class="box-title">Home</span>
+    <span class="box-badge">Dashboard</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>DashboardCards</li>
+      <li>RecentActivity</li>
+      <li>QuickStats</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Schedule -->
+<div class="box frontend-box" id="b-c-schedule" style="left:605px; top:340px; width:170px;">
+  <div class="box-header">
+    <span class="box-icon">📅</span>
+    <span class="box-title">Schedule</span>
+    <span class="box-badge">Gantt</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>GanttChart</li>
+      <li>TaskRow</li>
+      <li>DependencyLines</li>
+      <li>MilestoneMarker</li>
+    </ul>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ TIER 3: State & Data ════════════════ -->
+<div class="sec-label" style="left:60px; top:470px;">State &amp; Data Layer</div>
+
+<!-- API Service Clients -->
+<div class="box service-box" id="b-api-services" style="left:60px; top:495px; width:240px;"
+     data-tip="Typed API service clients wrapping Axios HTTP calls. Each service handles a domain's endpoints.|Uses ApiClient with generics for type safety.">
+  <div class="box-header">
+    <span class="box-icon">🔌</span>
+    <span class="box-title">API Service Clients</span>
+    <span class="box-badge">19 clients</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>projectService</li>
+      <li>todoService</li>
+      <li>leadService</li>
+      <li>contactService</li>
+      <li>estimateService</li>
+      <li>fileService</li>
+      <li>scheduleService</li>
+      <li>orgService</li>
+      <li>chatService</li>
+    </ul>
+  </div>
+</div>
+
+<!-- State Management -->
+<div class="box module-box" id="b-state-mgmt" style="left:320px; top:495px; width:220px;"
+     data-tip="React Query for server state caching, Zustand for client-side UI state, Jotai for atomic state.|OrgChangeCacheHandler for cross-org cache reset.">
+  <div class="box-header">
+    <span class="box-icon">🔄</span>
+    <span class="box-title">State Management</span>
+    <span class="box-badge">3 stores</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>React Query (server)</li>
+      <li>Zustand (UI state)</li>
+      <li>Jotai (atomic)</li>
+      <li>Cache invalidation</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Custom Hooks -->
+<div class="box module-box" id="b-hooks" style="left:560px; top:495px; width:220px;"
+     data-tip="React Query wrapper hooks for each domain. Encapsulate fetch, cache, and mutation logic.|Composable hooks for UI utilities.">
+  <div class="box-header">
+    <span class="box-icon">🪝</span>
+    <span class="box-title">Custom Hooks</span>
+    <span class="box-badge">11+ hooks</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>useProjects</li>
+      <li>useTodos</li>
+      <li>useLeads</li>
+      <li>useContacts</li>
+      <li>useDebounce</li>
+      <li>useMediaQuery</li>
+    </ul>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ TIER 4: Providers ═══════════════════ -->
+<div class="h-bar" style="left:60px; top:645px; width:1500px; height:34px;
+     border-color: rgba(34,197,94,0.25); background: var(--green-dim);">
+  <div class="h-label" style="color:var(--green);">React Context Providers</div>
+  <div class="h-tags">
+    <span class="h-tag" style="background:rgba(34,197,94,0.10); color:var(--green); border:1px solid rgba(34,197,94,0.2);">QueryProvider</span>
+    <span class="h-tag" style="background:rgba(34,197,94,0.10); color:var(--green); border:1px solid rgba(34,197,94,0.2);">ZustandProvider</span>
+    <span class="h-tag" style="background:rgba(34,197,94,0.10); color:var(--green); border:1px solid rgba(34,197,94,0.2);">PaywallProvider</span>
+    <span class="h-tag" style="background:rgba(34,197,94,0.10); color:var(--green); border:1px solid rgba(34,197,94,0.2);">OrgChangeCacheHandler</span>
+    <span class="h-tag" style="background:rgba(34,197,94,0.10); color:var(--green); border:1px solid rgba(34,197,94,0.2);">ClerkProvider</span>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ TIER 5: UI Library ══════════════════ -->
+<div class="sec-label" style="left:60px; top:700px;">UI Library</div>
+
+<!-- Shadcn/ui + Radix -->
+<div class="box util-box" id="b-shadcn" style="left:60px; top:720px; width:280px;"
+     data-tip="Radix UI primitives styled with TailwindCSS via Shadcn/ui. 41+ accessible components.|Includes Recharts, TipTap editor, React Flow, DND Kit.">
+  <div class="box-header">
+    <span class="box-icon">🎨</span>
+    <span class="box-title">Shadcn/ui + Radix</span>
+    <span class="box-badge">41 components</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Button, Dialog, Select, Input</li>
+      <li>Table, Tabs, Card, Badge</li>
+      <li>Toast (Sonner), Tooltip</li>
+      <li>Accessible primitives</li>
+    </ul>
+  </div>
+</div>
+
+<!-- AI Elements -->
+<div class="box llm-box" id="b-ai-ui" style="left:360px; top:720px; width:240px;"
+     data-tip="AI chat interface components. Streaming markdown render, tool call visualization, file attachments.|Integrates with AI SDK for real-time LLM interaction.">
+  <div class="box-header">
+    <span class="box-icon">🤖</span>
+    <span class="box-title">AI Elements</span>
+    <span class="box-badge">27 components</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>ChatInterface</li>
+      <li>MessageBubble</li>
+      <li>StreamingText</li>
+      <li>ToolCallDisplay</li>
+      <li>AttachmentUpload</li>
+    </ul>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ Bottom Bar: API Transport ═══════════ -->
+<div class="h-bar" style="left:60px; top:845px; width:1500px; height:34px;
+     border-color: rgba(34,197,94,0.25); background: var(--green-dim);">
+  <div class="h-label" style="color:var(--green);">API Transport</div>
+  <div class="h-tags">
+    <span class="h-tag" style="background:rgba(34,197,94,0.10); color:var(--green); border:1px solid rgba(34,197,94,0.2);">Axios HttpClient</span>
+    <span class="h-tag" style="background:rgba(34,197,94,0.10); color:var(--green); border:1px solid rgba(34,197,94,0.2);">JWT Bearer Auth</span>
+    <span class="h-tag" style="background:rgba(34,197,94,0.10); color:var(--green); border:1px solid rgba(34,197,94,0.2);">/api/v1/*</span>
+    <span class="h-tag" style="background:rgba(34,197,94,0.10); color:var(--green); border:1px solid rgba(34,197,94,0.2);">TypeScript Generics</span>
+    <span class="h-tag" style="background:rgba(34,197,94,0.10); color:var(--green); border:1px solid rgba(34,197,94,0.2);">Error Interceptors</span>
+  </div>
+</div>
+
+
+</div><!-- canvas -->
+</div><!-- viewport -->
+
+<div class="zoom-badge" id="zoomBadge">100%</div>
+<div class="tooltip" id="tooltip"></div>
+
+<script src="diagram.js"></script>
+<script>
+/* ── Page init ─────────────────────────────────── */
+renderNav('frontend');
+const diagram = initDiagram({ initialScale: 0.7, initialX: 60, initialY: 10, fitScale: 0.6, fitX: 40, fitY: 0 });
+initTooltips();
+
+/* ── Draw all edges ───────────────────────────── */
+window.addEventListener('load', () => {
+  const svg = document.getElementById('svg');
+  const $ = id => document.getElementById(id);
+
+  // Tier 1 → Tier 2: Pages → Components
+  drawArrow(svg, 'b-p-projects', 'b-c-projects', bc($('b-p-projects')), tc($('b-c-projects')), 'var(--blue)');
+  drawArrow(svg, 'b-p-todos', 'b-c-todos', bc($('b-p-todos')), tc($('b-c-todos')), 'var(--blue)');
+  drawArrow(svg, 'b-p-leads', 'b-c-leads', bc($('b-p-leads')), tc($('b-c-leads')), 'var(--blue)');
+  drawArrow(svg, 'b-p-contacts', 'b-c-contacts', bc($('b-p-contacts')), tc($('b-c-contacts')), 'var(--blue)');
+  drawArrow(svg, 'b-p-profile', 'b-c-home', bc($('b-p-profile')), tc($('b-c-home')), 'var(--blue)', true);
+
+  // Layout ↔ Sidebar
+  drawArrow(svg, 'b-c-layout', 'b-c-sidebar', rc($('b-c-layout')), lc($('b-c-sidebar')), 'var(--blue)', true);
+
+  // Tier 2 → Tier 3: Components → API Services
+  drawArrow(svg, 'b-c-projects', 'b-api-services', bc($('b-c-projects')), tc($('b-api-services')), 'var(--green)');
+  drawArrow(svg, 'b-c-todos', 'b-api-services', bc($('b-c-todos')), tc($('b-api-services')), 'var(--green)');
+  drawArrow(svg, 'b-c-leads', 'b-api-services', bc($('b-c-leads')), tc($('b-api-services')), 'var(--green)', true);
+  drawArrow(svg, 'b-c-contacts', 'b-api-services', bc($('b-c-contacts')), tc($('b-api-services')), 'var(--green)', true);
+
+  // Tier 2 → Tier 3: Components → Hooks
+  drawArrow(svg, 'b-c-projects', 'b-hooks', bc($('b-c-projects')), tc($('b-hooks')), 'var(--purple)', true);
+  drawArrow(svg, 'b-c-todos', 'b-hooks', bc($('b-c-todos')), tc($('b-hooks')), 'var(--purple)', true);
+
+  // API Services ↔ State Management
+  drawArrow(svg, 'b-api-services', 'b-state-mgmt', rc($('b-api-services')), lc($('b-state-mgmt')), 'var(--orange)');
+  drawArrow(svg, 'b-hooks', 'b-state-mgmt', lc($('b-hooks')), rc($('b-state-mgmt')), 'var(--orange)', true);
+
+  // UI Library → Components
+  drawArrow(svg, 'b-shadcn', 'b-c-layout', bc($('b-shadcn')), tc($('b-c-layout')), 'var(--pink)', true);
+  drawArrow(svg, 'b-ai-ui', 'b-c-projects', bc($('b-ai-ui')), tc($('b-c-projects')), 'var(--purple)', true);
+
+  initSelection();
+  diagram.apply();
+});
+</script>
+</body>
+</html>

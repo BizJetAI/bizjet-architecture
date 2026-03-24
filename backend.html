@@ -1,0 +1,509 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BizJet Backend Architecture</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <h1>BizJet</h1>
+    <span class="sep">/</span>
+    <span class="sub">Architecture</span>
+    <div class="controls">
+      <button onclick="diagram.resetView()">Reset</button>
+      <button onclick="diagram.fitAll()">Fit</button>
+    </div>
+  </div>
+  <div class="nav-tabs" id="navTabs"></div>
+</div>
+
+<div class="viewport" id="viewport">
+<div class="canvas" id="canvas">
+<svg class="lines-layer" id="svg"></svg>
+
+<!-- ═══════════════════════════════ LAYER 1: API Layer ═══════════════════ -->
+<div class="sec-label" style="left:60px; top:20px;">API Layer</div>
+
+<div class="h-bar" style="left:60px; top:15px; width:1600px; height:26px;
+     border-color: rgba(59,130,246,0.25); background: var(--blue-dim);">
+  <div class="h-label" style="color:var(--blue);">API Layer — FastAPI Routes & Middleware</div>
+</div>
+
+<!-- Route Handlers -->
+<div class="box service-box" id="b-routes" style="left:60px; top:55px; width:280px;"
+     data-tip="27 REST endpoints organized by domain. Each router handles CRUD + domain-specific operations.|FastAPI dependency injection provides services.">
+  <div class="box-header">
+    <span class="box-icon">🛣️</span>
+    <span class="box-title">Route Handlers</span>
+    <span class="box-badge">27 endpoints</span>
+  </div>
+  <div class="box-body">
+    <div class="box-subtitle">FastAPI Routers by Domain</div>
+    <ul class="tool-list">
+      <li>projects/ (6 endpoints)</li>
+      <li>todos/ (7 endpoints)</li>
+      <li>leads/ (5 endpoints)</li>
+      <li>contacts/ (5 endpoints)</li>
+      <li>estimates/ (3 endpoints)</li>
+      <li>files/ (4 endpoints)</li>
+      <li>schedule/ (5 endpoints)</li>
+      <li>organizations/ (3 endpoints)</li>
+      <li>business_profiles/ (2 endpoints)</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Middleware Pipeline -->
+<div class="box mw-box" id="b-middleware" style="left:370px; top:55px; width:240px;"
+     data-tip="Request processing pipeline. Auth validates JWT, logging assigns request ID, CORS handles cross-origin, error handler catches exceptions.">
+  <div class="box-header">
+    <span class="box-icon">🛡️</span>
+    <span class="box-title">Middleware Pipeline</span>
+    <span class="box-badge">4 layers</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>auth_middleware (JWT)</li>
+      <li>logging_middleware (request ID)</li>
+      <li>cors_middleware (origins)</li>
+      <li>error_handler (global catch)</li>
+    </ul>
+  </div>
+</div>
+
+<!-- API Schemas -->
+<div class="box mw-box" id="b-schemas" style="left:640px; top:55px; width:220px;"
+     data-tip="Pydantic schemas for request/response validation. Separate Create, Update, and Read models per domain.">
+  <div class="box-header">
+    <span class="box-icon">📋</span>
+    <span class="box-title">API Schemas</span>
+    <span class="box-badge">Pydantic</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Request models (Create/Update)</li>
+      <li>Response models (Read)</li>
+      <li>Pagination schemas</li>
+      <li>Error response schemas</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Dependency Injection -->
+<div class="box service-box" id="b-di" style="left:890px; top:55px; width:250px;"
+     data-tip="FastAPI Depends() for service injection. Lazy-loaded service container, user context from JWT, DB session per request.">
+  <div class="box-header">
+    <span class="box-icon">🔌</span>
+    <span class="box-title">Dependency Injection</span>
+    <span class="box-badge">FastAPI Depends</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Service container (lazy)</li>
+      <li>Feature gates</li>
+      <li>User context extraction</li>
+      <li>DB session lifecycle</li>
+    </ul>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ LAYER 2: Service Layer ═══════════════ -->
+<div class="sec-label" style="left:60px; top:270px;">Service Layer</div>
+
+<div class="h-bar" style="left:60px; top:265px; width:1600px; height:26px;
+     border-color: rgba(52,211,153,0.25); background: var(--green-dim);">
+  <div class="h-label" style="color:var(--green);">Service Layer — Business Logic & Orchestration</div>
+</div>
+
+<!-- Row 1 of services -->
+<div class="box service-box" id="b-s-project" style="left:60px; top:300px; width:180px;"
+     data-tip="Project CRUD with status management and settings inheritance from org defaults.">
+  <div class="box-header">
+    <span class="box-icon">📁</span>
+    <span class="box-title">ProjectService</span>
+    <span class="box-badge">CRUD+</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>CRUD operations</li>
+      <li>Status management</li>
+      <li>Settings inheritance</li>
+    </ul>
+  </div>
+</div>
+
+<div class="box service-box" id="b-s-todo" style="left:260px; top:300px; width:180px;"
+     data-tip="Todo management with org/project/user scoping, assignment tracking, and multi-status filtering.">
+  <div class="box-header">
+    <span class="box-icon">✅</span>
+    <span class="box-title">TodoService</span>
+    <span class="box-badge">CRUD+</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Org/project/user scope</li>
+      <li>Assignment tracking</li>
+      <li>Status filtering</li>
+    </ul>
+  </div>
+</div>
+
+<div class="box service-box" id="b-s-lead" style="left:460px; top:300px; width:180px;"
+     data-tip="Lead lifecycle management with status tracking, revenue forecasting, and follow-up scheduling.">
+  <div class="box-header">
+    <span class="box-icon">🎯</span>
+    <span class="box-title">LeadService</span>
+    <span class="box-badge">CRUD+</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Status tracking</li>
+      <li>Revenue forecasting</li>
+      <li>Follow-up management</li>
+    </ul>
+  </div>
+</div>
+
+<div class="box service-box" id="b-s-contact" style="left:660px; top:300px; width:180px;"
+     data-tip="Contact management with trade specialization, bulk operations, and search/filter capabilities.">
+  <div class="box-header">
+    <span class="box-icon">👤</span>
+    <span class="box-title">ContactService</span>
+    <span class="box-badge">CRUD+</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Trade specialization</li>
+      <li>Bulk operations</li>
+      <li>Search & filter</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Row 2 of services -->
+<div class="box service-box" id="b-s-estimate" style="left:60px; top:410px; width:180px;"
+     data-tip="Estimate management with cost type/category tracking, line item grouping, and PDF/Excel export.">
+  <div class="box-header">
+    <span class="box-icon">🧮</span>
+    <span class="box-title">EstimateService</span>
+    <span class="box-badge">CRUD+</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Cost type/category</li>
+      <li>Line items & groups</li>
+      <li>Export (PDF/Excel)</li>
+    </ul>
+  </div>
+</div>
+
+<div class="box service-box" id="b-s-file" style="left:260px; top:410px; width:180px;"
+     data-tip="File operations with S3 integration, presigned URL generation, upload webhook handling, and metadata tracking.">
+  <div class="box-header">
+    <span class="box-icon">📎</span>
+    <span class="box-title">FileService</span>
+    <span class="box-badge">S3</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Presigned URLs</li>
+      <li>Upload webhooks</li>
+      <li>Metadata tracking</li>
+    </ul>
+  </div>
+</div>
+
+<div class="box service-box" id="b-s-schedule" style="left:460px; top:410px; width:180px;"
+     data-tip="Schedule task management with dependency tracking, milestone support, and circular dependency validation.">
+  <div class="box-header">
+    <span class="box-icon">📅</span>
+    <span class="box-title">ScheduleService</span>
+    <span class="box-badge">CRUD+</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Task dependencies</li>
+      <li>Milestone tracking</li>
+      <li>Circular dep check</li>
+    </ul>
+  </div>
+</div>
+
+<div class="box service-box" id="b-s-perm" style="left:660px; top:410px; width:180px;"
+     data-tip="Role-based access control enforcement with multi-tenancy scoping and project-level membership permissions.">
+  <div class="box-header">
+    <span class="box-icon">🔒</span>
+    <span class="box-title">PermissionService</span>
+    <span class="box-badge">RBAC</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Role enforcement</li>
+      <li>Multi-tenancy scoping</li>
+      <li>Access control</li>
+    </ul>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ LAYER 3: DAO Layer ═══════════════════ -->
+<div class="sec-label" style="left:60px; top:525px;">DAO Layer</div>
+
+<div class="h-bar" style="left:60px; top:520px; width:1600px; height:26px;
+     border-color: rgba(251,146,60,0.25); background: var(--orange-dim);">
+  <div class="h-label" style="color:var(--orange);">DAO Layer — Data Access Objects (35+ DAOs)</div>
+</div>
+
+<!-- Base DAO -->
+<div class="box db-box" id="b-base-dao" style="left:60px; top:555px; width:300px;"
+     data-tip="Abstract base DAO with protected CRUD methods. All 35+ domain DAOs inherit from this. Handles org scoping, audit trails, soft deletes.">
+  <div class="box-header">
+    <span class="box-icon">🏗️</span>
+    <span class="box-title">base_pg_dao</span>
+    <span class="box-badge">Protected CRUD</span>
+  </div>
+  <div class="box-body">
+    <div class="box-subtitle">Base class for all DAOs</div>
+    <ul class="tool-list">
+      <li>create() — insert with audit</li>
+      <li>get() — by ID with org scope</li>
+      <li>update() — partial with audit</li>
+      <li>delete() — soft/hard delete</li>
+      <li>list() — paginated with filters</li>
+      <li>Pydantic ↔ ORM conversion</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Domain DAOs Row 1 -->
+<div class="box db-box compact" id="b-d-project" style="left:390px; top:555px; width:140px;">
+  <div class="box-header">
+    <span class="box-icon">📁</span>
+    <span class="box-title">ProjectDAO</span>
+  </div>
+</div>
+
+<div class="box db-box compact" id="b-d-todo" style="left:545px; top:555px; width:140px;">
+  <div class="box-header">
+    <span class="box-icon">✅</span>
+    <span class="box-title">TodoDAO</span>
+  </div>
+</div>
+
+<div class="box db-box compact" id="b-d-lead" style="left:700px; top:555px; width:140px;">
+  <div class="box-header">
+    <span class="box-icon">🎯</span>
+    <span class="box-title">LeadDAO</span>
+  </div>
+</div>
+
+<div class="box db-box compact" id="b-d-contact" style="left:855px; top:555px; width:140px;">
+  <div class="box-header">
+    <span class="box-icon">👤</span>
+    <span class="box-title">ContactDAO</span>
+  </div>
+</div>
+
+<!-- Domain DAOs Row 2 -->
+<div class="box db-box compact" id="b-d-estimate" style="left:390px; top:620px; width:140px;">
+  <div class="box-header">
+    <span class="box-icon">🧮</span>
+    <span class="box-title">EstimateDAO</span>
+  </div>
+</div>
+
+<div class="box db-box compact" id="b-d-file" style="left:545px; top:620px; width:140px;">
+  <div class="box-header">
+    <span class="box-icon">📎</span>
+    <span class="box-title">FileDAO</span>
+  </div>
+</div>
+
+<div class="box db-box compact" id="b-d-schedule" style="left:700px; top:620px; width:140px;">
+  <div class="box-header">
+    <span class="box-icon">📅</span>
+    <span class="box-title">ScheduleDAO</span>
+  </div>
+</div>
+
+<div class="box db-box compact" id="b-d-org" style="left:855px; top:620px; width:140px;">
+  <div class="box-header">
+    <span class="box-icon">🏢</span>
+    <span class="box-title">OrgDAO</span>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ LAYER 4: Types Layer ═════════════════ -->
+<div class="h-bar" style="left:60px; top:705px; width:1600px; height:34px;
+     border-color: rgba(167,139,250,0.25); background: var(--purple-dim);">
+  <div class="h-label" style="color:var(--purple);">Types Layer</div>
+  <div class="h-tags">
+    <span class="h-tag" style="background:rgba(167,139,250,0.10); color:var(--purple); border:1px solid rgba(167,139,250,0.2);">39+ Pydantic Models</span>
+    <span class="h-tag" style="background:rgba(167,139,250,0.10); color:var(--purple); border:1px solid rgba(167,139,250,0.2);">Domain Type Definitions</span>
+    <span class="h-tag" style="background:rgba(167,139,250,0.10); color:var(--purple); border:1px solid rgba(167,139,250,0.2);">Validation Rules</span>
+    <span class="h-tag" style="background:rgba(167,139,250,0.10); color:var(--purple); border:1px solid rgba(167,139,250,0.2);">Serialization</span>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ LAYER 5: Core Layer ══════════════════ -->
+<div class="sec-label" style="left:60px; top:755px;">Core Layer</div>
+
+<div class="h-bar" style="left:60px; top:750px; width:1600px; height:26px;
+     border-color: rgba(34,211,238,0.25); background: var(--cyan-dim);">
+  <div class="h-label" style="color:var(--cyan);">Core Layer — Infrastructure & Integrations</div>
+</div>
+
+<!-- Database Provider -->
+<div class="box infra-box" id="b-c-db" style="left:60px; top:785px; width:200px;"
+     data-tip="Async SQLAlchemy 2.0 with asyncpg driver. Connection pooling optimized for Neon. Session lifecycle managed per request.">
+  <div class="box-header">
+    <span class="box-icon">🐘</span>
+    <span class="box-title">Database Provider</span>
+    <span class="box-badge">asyncpg</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Async SQLAlchemy 2.0</li>
+      <li>Connection pooling</li>
+      <li>Session lifecycle</li>
+    </ul>
+  </div>
+</div>
+
+<!-- S3 Storage -->
+<div class="box infra-box" id="b-c-s3" style="left:280px; top:785px; width:200px;"
+     data-tip="AWS S3 storage with Boto3. Presigned URL generation for direct uploads, EventBridge hooks for upload events.">
+  <div class="box-header">
+    <span class="box-icon">☁️</span>
+    <span class="box-title">S3 Storage</span>
+    <span class="box-badge">Boto3</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Presigned URL gen</li>
+      <li>Upload/download</li>
+      <li>EventBridge hooks</li>
+    </ul>
+  </div>
+</div>
+
+<!-- AI Agents -->
+<div class="box llm-box" id="b-c-ai" style="left:500px; top:785px; width:200px;"
+     data-tip="LlamaIndex-based AI agent workflows with RAG pipeline and vector search integration.">
+  <div class="box-header">
+    <span class="box-icon">🧠</span>
+    <span class="box-title">AI Agents</span>
+    <span class="box-badge">LlamaIndex</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Agent workflows</li>
+      <li>RAG pipeline</li>
+      <li>Vector search</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Webhooks -->
+<div class="box infra-box" id="b-c-webhooks" style="left:720px; top:785px; width:200px;"
+     data-tip="Svix webhook handling for Clerk user sync, Stripe billing events, and S3 EventBridge notifications.">
+  <div class="box-header">
+    <span class="box-icon">🔔</span>
+    <span class="box-title">Webhooks</span>
+    <span class="box-badge">Svix</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Clerk user sync</li>
+      <li>Stripe billing</li>
+      <li>S3 EventBridge</li>
+    </ul>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ LAYER 6: Config Layer ════════════════ -->
+<div class="h-bar" style="left:60px; top:905px; width:1600px; height:34px;
+     border-color: rgba(100,116,139,0.3); background: rgba(100,116,139,0.05);">
+  <div class="h-label" style="color:var(--text-muted);">Config Layer</div>
+  <div class="h-tags">
+    <span class="h-tag" style="background:rgba(100,116,139,0.08); color:var(--text-dim); border:1px solid rgba(100,116,139,0.2);">settings.py</span>
+    <span class="h-tag" style="background:rgba(100,116,139,0.08); color:var(--text-dim); border:1px solid rgba(100,116,139,0.2);">permissions.py</span>
+    <span class="h-tag" style="background:rgba(100,116,139,0.08); color:var(--text-dim); border:1px solid rgba(100,116,139,0.2);">error_codes (1200+)</span>
+    <span class="h-tag" style="background:rgba(100,116,139,0.08); color:var(--text-dim); border:1px solid rgba(100,116,139,0.2);">defaults.py</span>
+    <span class="h-tag" style="background:rgba(100,116,139,0.08); color:var(--text-dim); border:1px solid rgba(100,116,139,0.2);">Environment detection</span>
+  </div>
+</div>
+
+
+</div><!-- canvas -->
+</div><!-- viewport -->
+
+<div class="zoom-badge" id="zoomBadge">100%</div>
+<div class="tooltip" id="tooltip"></div>
+
+<script src="diagram.js"></script>
+<script>
+/* ── Page init ─────────────────────────────────── */
+renderNav('backend');
+const diagram = initDiagram({ initialScale: 0.65, initialX: 60, initialY: 20, fitScale: 0.55, fitX: 40, fitY: 0 });
+initTooltips();
+
+/* ── Draw all edges ───────────────────────────── */
+window.addEventListener('load', () => {
+  const svg = document.getElementById('svg');
+  const $ = id => document.getElementById(id);
+
+  // Routes → Services (green)
+  drawArrow(svg, 'b-routes', 'b-s-project', bc($('b-routes')), tc($('b-s-project')), 'var(--green)');
+  drawArrow(svg, 'b-routes', 'b-s-todo', bc($('b-routes')), tc($('b-s-todo')), 'var(--green)');
+  drawArrow(svg, 'b-routes', 'b-s-lead', bc($('b-routes')), tc($('b-s-lead')), 'var(--green)');
+  drawArrow(svg, 'b-routes', 'b-s-contact', bc($('b-routes')), tc($('b-s-contact')), 'var(--green)');
+
+  // DI → Services (blue, dashed)
+  drawArrow(svg, 'b-di', 'b-s-project', bc($('b-di')), tc($('b-s-project')), 'var(--blue)', true);
+
+  // Middleware → Routes (yellow)
+  drawArrow(svg, 'b-middleware', 'b-routes', rc($('b-middleware')), lc($('b-routes')), 'var(--yellow)');
+
+  // Schemas → Routes (purple, dashed)
+  drawArrow(svg, 'b-schemas', 'b-routes', lc($('b-schemas')), rc($('b-routes')), 'var(--purple)', true);
+
+  // Services → DAOs (orange)
+  drawArrow(svg, 'b-s-project', 'b-d-project', bc($('b-s-project')), tc($('b-d-project')), 'var(--orange)');
+  drawArrow(svg, 'b-s-todo', 'b-d-todo', bc($('b-s-todo')), tc($('b-d-todo')), 'var(--orange)');
+  drawArrow(svg, 'b-s-lead', 'b-d-lead', bc($('b-s-lead')), tc($('b-d-lead')), 'var(--orange)');
+  drawArrow(svg, 'b-s-contact', 'b-d-contact', bc($('b-s-contact')), tc($('b-d-contact')), 'var(--orange)');
+  drawArrow(svg, 'b-s-estimate', 'b-d-estimate', bc($('b-s-estimate')), tc($('b-d-estimate')), 'var(--orange)');
+  drawArrow(svg, 'b-s-file', 'b-d-file', bc($('b-s-file')), tc($('b-d-file')), 'var(--orange)');
+  drawArrow(svg, 'b-s-schedule', 'b-d-schedule', bc($('b-s-schedule')), tc($('b-d-schedule')), 'var(--orange)');
+
+  // Base DAO → Domain DAOs (orange, dashed — inheritance)
+  drawArrow(svg, 'b-base-dao', 'b-d-project', rc($('b-base-dao')), lc($('b-d-project')), 'var(--orange)', true);
+  drawArrow(svg, 'b-base-dao', 'b-d-todo', rc($('b-base-dao')), lc($('b-d-todo')), 'var(--orange)', true);
+  drawArrow(svg, 'b-base-dao', 'b-d-lead', rc($('b-base-dao')), lc($('b-d-lead')), 'var(--orange)', true);
+  drawArrow(svg, 'b-base-dao', 'b-d-contact', rc($('b-base-dao')), lc($('b-d-contact')), 'var(--orange)', true);
+
+  // Base DAO → Database Provider (cyan)
+  drawArrow(svg, 'b-base-dao', 'b-c-db', bc($('b-base-dao')), tc($('b-c-db')), 'var(--cyan)');
+
+  // FileService → S3 Storage (pink, dashed)
+  drawArrow(svg, 'b-s-file', 'b-c-s3', bc($('b-s-file')), tc($('b-c-s3')), 'var(--pink)', true);
+
+  // PermissionService → Middleware (red, dashed)
+  drawArrow(svg, 'b-s-perm', 'b-middleware', bc($('b-s-perm')), tc($('b-middleware')), 'var(--red)', true);
+
+  initSelection();
+  diagram.apply();
+});
+</script>
+</body>
+</html>

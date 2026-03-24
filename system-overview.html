@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BizJet System Overview</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <h1>BizJet</h1>
+    <span class="sep">/</span>
+    <span class="sub">Architecture</span>
+    <div class="controls">
+      <button onclick="diagram.resetView()">Reset</button>
+      <button onclick="diagram.fitAll()">Fit</button>
+    </div>
+  </div>
+  <div class="nav-tabs" id="navTabs"></div>
+</div>
+
+<div class="viewport" id="viewport">
+<div class="canvas" id="canvas">
+<svg class="lines-layer" id="svg"></svg>
+
+
+<!-- ═══════════════════════════════ TIER 1: Client ═══════════════════════ -->
+<div class="sec-label" style="left:60px; top:30px;">Client</div>
+
+<div class="box frontend-box" id="b-client" style="left:600px; top:40px; width:280px;"
+     data-tip="Browser-based SPA built with React 19 and Next.js App Router.|Clerk handles auth widgets, React Query manages server state, Zustand for UI state.">
+  <div class="box-header">
+    <span class="box-icon">🌐</span>
+    <span class="box-title">Browser / Client</span>
+    <span class="box-badge">React 19</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Next.js App Router</li>
+      <li>Clerk.js Auth Widget</li>
+      <li>React Query Cache</li>
+      <li>Zustand Stores</li>
+    </ul>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ TIER 2: Frontend Layer ═══════════════ -->
+<div class="sec-label" style="left:60px; top:210px;">Frontend Layer</div>
+
+<div class="h-bar" style="left:60px; top:195px; width:1400px; height:26px;
+     border-color: rgba(59,130,246,0.2); background: rgba(59,130,246,0.03);">
+  <div class="h-label" style="color:var(--blue); font-size:9px;">Next.js 15 · App Router · Turbopack</div>
+</div>
+
+<!-- Next.js Frontend -->
+<div class="box frontend-box" id="b-nextjs" style="left:60px; top:230px; width:260px;"
+     data-tip="Next.js 15 frontend with App Router, SSR + client components, auth middleware guard, and API proxy layer.|7 feature routes for projects, todos, leads, contacts, schedule, business profile, and home.">
+  <div class="box-header">
+    <span class="box-icon">⚡</span>
+    <span class="box-title">Next.js Frontend</span>
+    <span class="box-badge">Port 3000</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>App Router (7 routes)</li>
+      <li>SSR + Client Components</li>
+      <li>Middleware (auth guard)</li>
+      <li>API proxy layer</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Clerk Auth (FE) -->
+<div class="box auth-box" id="b-clerk-fe" style="left:340px; top:230px; width:220px;"
+     data-tip="Frontend Clerk integration for sign-in/sign-up, session management, JWT injection into API calls, and org context switching.">
+  <div class="box-header">
+    <span class="box-icon">🔐</span>
+    <span class="box-title">Clerk Auth (FE)</span>
+    <span class="box-badge">JWT</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Sign-in / Sign-up flows</li>
+      <li>Session management</li>
+      <li>JWT token injection</li>
+      <li>Org context switching</li>
+    </ul>
+  </div>
+</div>
+
+<!-- State Layer -->
+<div class="box frontend-box" id="b-state" style="left:580px; top:230px; width:240px;"
+     data-tip="Client-side state management across three libraries.|React Query for server state caching, Zustand for UI state, Jotai for atomic state.">
+  <div class="box-header">
+    <span class="box-icon">🔄</span>
+    <span class="box-title">State Layer</span>
+    <span class="box-badge">Client</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>React Query (server state)</li>
+      <li>Zustand (UI state)</li>
+      <li>Jotai (atomic state)</li>
+      <li>Cache invalidation</li>
+    </ul>
+  </div>
+</div>
+
+<!-- UI Library -->
+<div class="box frontend-box" id="b-ui-lib" style="left:840px; top:230px; width:220px;"
+     data-tip="Component library built on Shadcn/ui + Radix UI primitives with TailwindCSS 4 styling.|Includes Motion animations, Recharts, TipTap editor, and DND Kit.">
+  <div class="box-header">
+    <span class="box-icon">🎨</span>
+    <span class="box-title">UI Library</span>
+    <span class="box-badge">41+ components</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Shadcn/ui + Radix UI</li>
+      <li>TailwindCSS 4</li>
+      <li>Motion animations</li>
+      <li>Recharts, TipTap, DND Kit</li>
+    </ul>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ HTTP/REST API bar ════════════════════ -->
+<div class="h-bar" style="left:60px; top:400px; width:1400px; height:34px;
+     border-color: rgba(74,222,128,0.25); background: rgba(74,222,128,0.04);">
+  <div class="h-label" style="color:var(--green);">HTTP / REST API</div>
+  <div class="h-tags">
+    <span class="h-tag" style="background:rgba(74,222,128,0.08); color:var(--green); border:1px solid rgba(74,222,128,0.2);">/api/v1/*</span>
+    <span class="h-tag" style="background:rgba(74,222,128,0.08); color:var(--green); border:1px solid rgba(74,222,128,0.2);">JWT Bearer Auth</span>
+    <span class="h-tag" style="background:rgba(74,222,128,0.08); color:var(--green); border:1px solid rgba(74,222,128,0.2);">JSON Responses</span>
+    <span class="h-tag" style="background:rgba(74,222,128,0.08); color:var(--green); border:1px solid rgba(74,222,128,0.2);">Paginated Lists</span>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ TIER 3: Backend Layer ════════════════ -->
+<div class="sec-label" style="left:60px; top:450px;">Backend Layer</div>
+
+<!-- FastAPI Backend -->
+<div class="box service-box" id="b-fastapi" style="left:60px; top:470px; width:280px;"
+     data-tip="FastAPI backend running on port 8080 with Uvicorn + Gunicorn ASGI server.|27 route endpoints across 6-layer architecture with async SQLAlchemy 2.0 and Pydantic validation.">
+  <div class="box-header">
+    <span class="box-icon">🚀</span>
+    <span class="box-title">FastAPI Backend</span>
+    <span class="box-badge">Port 8080</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>27 route endpoints</li>
+      <li>6-layer architecture</li>
+      <li>Async SQLAlchemy 2.0</li>
+      <li>Pydantic validation</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Middleware Pipeline -->
+<div class="box mw-box" id="b-middleware" style="left:360px; top:470px; width:240px;"
+     data-tip="4-layer middleware pipeline processing every request.|Auth (JWT validation), logging & request ID, CORS & trusted hosts, and error handling.">
+  <div class="box-header">
+    <span class="box-icon">🛡️</span>
+    <span class="box-title">Middleware Pipeline</span>
+    <span class="box-badge">4 layers</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Auth (JWT validation)</li>
+      <li>Logging & request ID</li>
+      <li>CORS & trusted hosts</li>
+      <li>Error handling</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Service Layer -->
+<div class="box service-box" id="b-services" style="left:620px; top:470px; width:240px;"
+     data-tip="25+ domain services handling all business logic.|Permission enforcement, cross-domain coordination, and dependency injection via FastAPI Depends().">
+  <div class="box-header">
+    <span class="box-icon">⚙️</span>
+    <span class="box-title">Service Layer</span>
+    <span class="box-badge">25+ services</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Business logic</li>
+      <li>Permission enforcement</li>
+      <li>Cross-domain coordination</li>
+      <li>Dependency injection</li>
+    </ul>
+  </div>
+</div>
+
+<!-- DAO Layer -->
+<div class="box service-box" id="b-dao" style="left:880px; top:470px; width:240px;"
+     data-tip="35+ data access objects with protected CRUD methods.|Pydantic-to-ORM conversion, soft delete support, and audit trail tracking on all entities.">
+  <div class="box-header">
+    <span class="box-icon">📦</span>
+    <span class="box-title">DAO Layer</span>
+    <span class="box-badge">35+ DAOs</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>base_pg_dao (protected CRUD)</li>
+      <li>Pydantic ↔ ORM conversion</li>
+      <li>Soft delete support</li>
+      <li>Audit trail tracking</li>
+    </ul>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ TIER 4: Data & External Services ═════ -->
+<div class="sec-label" style="left:60px; top:645px;">Data & External Services</div>
+
+<div class="h-bar" style="left:60px; top:630px; width:1400px; height:26px;
+     border-color: rgba(100,116,139,0.3); background: rgba(100,116,139,0.05);">
+  <div class="h-label" style="color:var(--text-muted); font-size:9px;">Persistence & Integrations</div>
+</div>
+
+<!-- PostgreSQL -->
+<div class="box db-box compact" id="b-postgres" style="left:60px; top:665px; width:160px;"
+     data-tip="Primary relational database with async driver.|36+ ORM models with Alembic-managed migrations.">
+  <div class="box-header">
+    <span class="box-icon">🐘</span>
+    <span class="box-title">PostgreSQL</span>
+    <span class="box-badge">Primary</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>asyncpg driver</li>
+      <li>36+ models</li>
+      <li>Alembic migrations</li>
+    </ul>
+  </div>
+</div>
+
+<!-- MongoDB -->
+<div class="box db-box compact" id="b-mongodb" style="left:235px; top:665px; width:150px;"
+     data-tip="Secondary document database for flexible schema storage.">
+  <div class="box-header">
+    <span class="box-icon">🍃</span>
+    <span class="box-title">MongoDB</span>
+    <span class="box-badge">Secondary</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Document storage</li>
+      <li>Flexible schema</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Vector DB -->
+<div class="box db-box compact" id="b-vectordb" style="left:400px; top:665px; width:150px;"
+     data-tip="Upstash Vector DB for embedding storage and RAG pipeline queries.">
+  <div class="box-header">
+    <span class="box-icon">🔍</span>
+    <span class="box-title">Vector DB</span>
+    <span class="box-badge">Upstash</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Embeddings store</li>
+      <li>RAG pipeline</li>
+    </ul>
+  </div>
+</div>
+
+<!-- AWS S3 -->
+<div class="box ext-box compact" id="b-s3" style="left:565px; top:665px; width:150px;"
+     data-tip="AWS S3 for file storage with presigned URLs and EventBridge webhook notifications.">
+  <div class="box-header">
+    <span class="box-icon">☁️</span>
+    <span class="box-title">AWS S3</span>
+    <span class="box-badge">Storage</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>File storage</li>
+      <li>Presigned URLs</li>
+      <li>EventBridge webhooks</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Clerk -->
+<div class="box ext-box compact" id="b-clerk" style="left:730px; top:665px; width:140px;"
+     data-tip="Clerk authentication service — JWT issuer and user sync via webhooks.">
+  <div class="box-header">
+    <span class="box-icon">🔑</span>
+    <span class="box-title">Clerk</span>
+    <span class="box-badge">Auth</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>JWT issuer</li>
+      <li>User sync webhooks</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Stripe -->
+<div class="box ext-box compact" id="b-stripe" style="left:885px; top:665px; width:140px;"
+     data-tip="Stripe integration for subscription management and payment processing.">
+  <div class="box-header">
+    <span class="box-icon">💳</span>
+    <span class="box-title">Stripe</span>
+    <span class="box-badge">Billing</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Subscriptions</li>
+      <li>Payment processing</li>
+    </ul>
+  </div>
+</div>
+
+<!-- AI / LLM -->
+<div class="box llm-box compact" id="b-ai" style="left:1040px; top:665px; width:180px;"
+     data-tip="AI/LLM integration with OpenAI and Google Gemini models.|Langfuse tracing for observability.">
+  <div class="box-header">
+    <span class="box-icon">🧠</span>
+    <span class="box-title">AI / LLM</span>
+    <span class="box-badge">OpenAI + Gemini</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>gpt-5.2, gpt-5-mini</li>
+      <li>Gemini 3 Flash</li>
+      <li>Langfuse tracing</li>
+    </ul>
+  </div>
+</div>
+
+
+</div><!-- canvas -->
+</div><!-- viewport -->
+
+<div class="zoom-badge" id="zoomBadge">100%</div>
+<div class="tooltip" id="tooltip"></div>
+
+<script src="diagram.js"></script>
+<script>
+/* ── Page init ─────────────────────────────────── */
+renderNav('system-overview');
+const diagram = initDiagram({ initialScale: 0.78, initialX: 60, initialY: 20, fitScale: 0.7, fitX: 40, fitY: 0 });
+initTooltips();
+
+/* ── Draw all edges ───────────────────────────── */
+window.addEventListener('load', () => {
+  const svg = document.getElementById('svg');
+  const $ = id => document.getElementById(id);
+
+  // Tier 1 → Tier 2: Client to Frontend components
+  drawArrow(svg, 'b-client', 'b-nextjs',   bc($('b-client')), tc($('b-nextjs')),   'var(--blue)');
+  drawArrow(svg, 'b-client', 'b-clerk-fe', bc($('b-client')), tc($('b-clerk-fe')), 'var(--red)');
+  drawArrow(svg, 'b-client', 'b-state',    bc($('b-client')), tc($('b-state')),    'var(--blue)');
+
+  // Tier 2 → Tier 3: Frontend to Backend
+  drawArrow(svg, 'b-nextjs',   'b-fastapi',    bc($('b-nextjs')),   tc($('b-fastapi')),    'var(--green)');
+  drawArrow(svg, 'b-clerk-fe', 'b-middleware',  bc($('b-clerk-fe')), tc($('b-middleware')),  'var(--red)');
+  drawArrow(svg, 'b-state',    'b-fastapi',    bc($('b-state')),    tc($('b-fastapi')),    'var(--green)', true);
+
+  // Tier 2 internal: UI Library → Next.js
+  drawLine(svg, 'b-ui-lib', 'b-nextjs', lc($('b-ui-lib')), rc($('b-nextjs')), 'var(--blue)', true);
+
+  // Tier 3 internal: Backend horizontal connections
+  drawArrow(svg, 'b-fastapi',    'b-middleware', rc($('b-fastapi')),    lc($('b-middleware')), 'var(--yellow)');
+  drawArrow(svg, 'b-middleware', 'b-services',   rc($('b-middleware')), lc($('b-services')),   'var(--yellow)');
+  drawArrow(svg, 'b-services',  'b-dao',         rc($('b-services')),  lc($('b-dao')),         'var(--green)');
+
+  // Tier 3 → Tier 4: DAO to databases
+  drawArrow(svg, 'b-dao', 'b-postgres', bc($('b-dao')), tc($('b-postgres')), 'var(--orange)');
+  drawArrow(svg, 'b-dao', 'b-mongodb',  bc($('b-dao')), tc($('b-mongodb')),  'var(--orange)', true);
+
+  // Tier 3 → Tier 4: Services to external
+  drawArrow(svg, 'b-services', 'b-vectordb', bc($('b-services')), tc($('b-vectordb')), 'var(--cyan)', true);
+  drawArrow(svg, 'b-services', 'b-s3',       bc($('b-services')), tc($('b-s3')),       'var(--pink)', true);
+  drawArrow(svg, 'b-services', 'b-clerk',    bc($('b-services')), tc($('b-clerk')),    'var(--red)', true);
+  drawArrow(svg, 'b-services', 'b-stripe',   bc($('b-services')), tc($('b-stripe')),   'var(--pink)', true);
+  drawArrow(svg, 'b-services', 'b-ai',       bc($('b-services')), tc($('b-ai')),       'var(--purple)', true);
+
+  initSelection();
+  diagram.apply();
+});
+</script>
+</body>
+</html>

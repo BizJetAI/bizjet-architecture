@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BizJet Infrastructure</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <h1>BizJet</h1>
+    <span class="sep">/</span>
+    <span class="sub">Architecture</span>
+    <div class="controls">
+      <button onclick="diagram.resetView()">Reset</button>
+      <button onclick="diagram.fitAll()">Fit</button>
+    </div>
+  </div>
+  <div class="nav-tabs" id="navTabs"></div>
+</div>
+
+<div class="viewport" id="viewport">
+<div class="canvas" id="canvas">
+<svg class="lines-layer" id="svg"></svg>
+
+
+<!-- ═══════════════════════════════ COLUMN 1: Databases ═══════════════════ -->
+<div class="sec-label" style="left:60px; top:20px;">Databases</div>
+
+<!-- PostgreSQL -->
+<div class="box db-box" id="b-postgres" style="left:60px; top:50px; width:280px;"
+     data-tip="Primary relational database. Async access via asyncpg driver with SQLAlchemy 2.0 ORM.|36+ models with audit trails, soft deletes, org-scoped multi-tenancy.">
+  <div class="box-header">
+    <span class="box-icon">🐘</span>
+    <span class="box-title">PostgreSQL</span>
+    <span class="box-badge">Primary Database</span>
+  </div>
+  <div class="box-body">
+    <div class="box-subtitle">Async via asyncpg</div>
+    <ul class="tool-list">
+      <li>SQLAlchemy 2.0 (async ORM)</li>
+      <li>Alembic migrations</li>
+      <li>36+ table models</li>
+      <li>Connection pooling (optimized)</li>
+      <li>Neon-compatible</li>
+      <li>UUID primary keys</li>
+    </ul>
+  </div>
+</div>
+
+<!-- MongoDB -->
+<div class="box db-box" id="b-mongodb" style="left:60px; top:260px; width:280px;"
+     data-tip="Secondary database for flexible document storage. Used for analytics data and session management.|MongoDB URI connection via pymongo.">
+  <div class="box-header">
+    <span class="box-icon">🍃</span>
+    <span class="box-title">MongoDB</span>
+    <span class="box-badge">Secondary</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Document storage</li>
+      <li>Flexible schema</li>
+      <li>Analytics data</li>
+      <li>Session storage</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Upstash Vector DB -->
+<div class="box db-box" id="b-vectordb" style="left:60px; top:420px; width:280px;"
+     data-tip="Upstash Vector DB for semantic search and RAG pipeline. Stores document embeddings for AI-powered retrieval.|REST API based — no persistent connections needed.">
+  <div class="box-header">
+    <span class="box-icon">🔍</span>
+    <span class="box-title">Upstash Vector DB</span>
+    <span class="box-badge">Embeddings</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Vector embeddings store</li>
+      <li>Semantic search</li>
+      <li>RAG pipeline backend</li>
+      <li>REST API access</li>
+    </ul>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ COLUMN 2: External Services ═══════════ -->
+<div class="sec-label" style="left:440px; top:20px;">External Services</div>
+
+<!-- AWS S3 -->
+<div class="box ext-box" id="b-s3" style="left:440px; top:50px; width:260px;"
+     data-tip="AWS S3 for file storage. Presigned URLs for secure direct upload/download. EventBridge triggers webhooks on upload completion.">
+  <div class="box-header">
+    <span class="box-icon">☁️</span>
+    <span class="box-title">AWS S3</span>
+    <span class="box-badge">File Storage</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Presigned upload URLs</li>
+      <li>Presigned download URLs</li>
+      <li>EventBridge integration</li>
+      <li>Server-side encryption</li>
+      <li>Bucket lifecycle policies</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Clerk -->
+<div class="box ext-box" id="b-clerk" style="left:440px; top:240px; width:260px;"
+     data-tip="Clerk as identity provider. Issues RS256 JWTs, manages users/orgs, dispatches Svix webhooks on changes.|Frontend SDK + backend JWT validation.">
+  <div class="box-header">
+    <span class="box-icon">🔑</span>
+    <span class="box-title">Clerk</span>
+    <span class="box-badge">Identity Provider</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>JWT issuance (RS256)</li>
+      <li>User management</li>
+      <li>Organization management</li>
+      <li>Webhook events (Svix)</li>
+      <li>SSO & OAuth support</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Stripe -->
+<div class="box ext-box" id="b-stripe" style="left:440px; top:430px; width:260px;"
+     data-tip="Stripe for billing and subscriptions. Manages payment methods, invoices, and subscription lifecycle.|Webhook events for payment status updates.">
+  <div class="box-header">
+    <span class="box-icon">💳</span>
+    <span class="box-title">Stripe</span>
+    <span class="box-badge">Billing</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Subscription management</li>
+      <li>Payment processing</li>
+      <li>Invoice generation</li>
+      <li>Webhook events</li>
+      <li>Customer portal</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Svix -->
+<div class="box ext-box" id="b-svix" style="left:440px; top:610px; width:260px;"
+     data-tip="Svix handles webhook infrastructure. HMAC signature verification, automatic retries, delivery logging.">
+  <div class="box-header">
+    <span class="box-icon">✅</span>
+    <span class="box-title">Svix</span>
+    <span class="box-badge">Webhook Infra</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Webhook delivery</li>
+      <li>HMAC verification</li>
+      <li>Retry logic</li>
+      <li>Delivery logs</li>
+    </ul>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ COLUMN 3: AI & Observability ══════════ -->
+<div class="sec-label" style="left:800px; top:20px;">AI & Observability</div>
+
+<!-- OpenAI -->
+<div class="box llm-box" id="b-openai" style="left:800px; top:50px; width:260px;"
+     data-tip="Primary LLM provider. gpt-5.2 for generation and orchestration, gpt-5-mini for routing, critique, guardrails.|AsyncOpenAI client with Agents SDK for multi-agent workflows.">
+  <div class="box-header">
+    <span class="box-icon">🧠</span>
+    <span class="box-title">OpenAI</span>
+    <span class="box-badge">Primary LLM</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>gpt-5.2 (generation)</li>
+      <li>gpt-5-mini (routing, critique)</li>
+      <li>AsyncOpenAI client</li>
+      <li>Agents SDK</li>
+      <li>Structured outputs</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Google Gemini -->
+<div class="box llm-box" id="b-gemini" style="left:800px; top:260px; width:260px;"
+     data-tip="Secondary LLM for specific features. Gemini 3 Flash for description rewriting and material selection.|Structured JSON output mode.">
+  <div class="box-header">
+    <span class="box-icon">💎</span>
+    <span class="box-title">Google Gemini</span>
+    <span class="box-badge">Secondary LLM</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>gemini-3-flash-preview</li>
+      <li>JSON response mode</li>
+      <li>Description rewrite</li>
+      <li>Material selection</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Langfuse -->
+<div class="box infra-box" id="b-langfuse" style="left:800px; top:430px; width:260px;"
+     data-tip="LLM observability platform. Traces every LLM call with cost, latency, and prompt version.|Per-service tracing with org/user metadata.">
+  <div class="box-header">
+    <span class="box-icon">📊</span>
+    <span class="box-title">Langfuse</span>
+    <span class="box-badge">LLM Observability</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>LLM call tracing</li>
+      <li>Cost tracking</li>
+      <li>Latency monitoring</li>
+      <li>Prompt versioning</li>
+      <li>Evaluation metrics</li>
+    </ul>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ Deployment Section ════════════════════ -->
+<div class="sec-label" style="left:800px; top:600px;">Deployment</div>
+
+<!-- Docker -->
+<div class="box infra-box" id="b-docker" style="left:800px; top:625px; width:260px;"
+     data-tip="Docker containerization. Python 3.12-slim base image with Poetry for deps and FFmpeg for media processing.">
+  <div class="box-header">
+    <span class="box-icon">🐳</span>
+    <span class="box-title">Docker</span>
+    <span class="box-badge">python:3.12-slim</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Poetry dependency mgmt</li>
+      <li>FFmpeg for media</li>
+      <li>Multi-stage build</li>
+      <li>Health check at /health</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Gunicorn + Uvicorn -->
+<div class="box infra-box" id="b-server" style="left:800px; top:790px; width:260px;"
+     data-tip="Gunicorn as process manager with Uvicorn ASGI workers. 4 workers by default, configurable.|Async event loop for high concurrency.">
+  <div class="box-header">
+    <span class="box-icon">🚀</span>
+    <span class="box-title">Gunicorn + Uvicorn</span>
+    <span class="box-badge">ASGI</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>4 Uvicorn workers</li>
+      <li>Async event loop</li>
+      <li>Graceful shutdown</li>
+      <li>Configurable workers</li>
+    </ul>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ Bottom Bar: Environment Config ════════ -->
+<div class="h-bar" style="left:60px; top:940px; width:1000px; height:38px;
+     border-color: rgba(45,212,191,0.25); background: var(--teal-dim);">
+  <div class="h-label" style="color:var(--teal);">Environment Detection</div>
+  <div class="h-tags">
+    <span class="h-tag" style="background:rgba(45,212,191,0.10); color:var(--teal); border:1px solid rgba(45,212,191,0.2);">local</span>
+    <span class="h-tag" style="background:rgba(45,212,191,0.10); color:var(--teal); border:1px solid rgba(45,212,191,0.2);">dev</span>
+    <span class="h-tag" style="background:rgba(45,212,191,0.10); color:var(--teal); border:1px solid rgba(45,212,191,0.2);">staging</span>
+    <span class="h-tag" style="background:rgba(45,212,191,0.10); color:var(--teal); border:1px solid rgba(45,212,191,0.2);">prod</span>
+    <span class="h-tag" style="background:rgba(45,212,191,0.10); color:var(--teal); border:1px solid rgba(45,212,191,0.2);">ENVIRONMENT env var</span>
+    <span class="h-tag" style="background:rgba(45,212,191,0.10); color:var(--teal); border:1px solid rgba(45,212,191,0.2);">Feature flags per env</span>
+  </div>
+</div>
+
+
+</div><!-- canvas -->
+</div><!-- viewport -->
+
+<div class="zoom-badge" id="zoomBadge">100%</div>
+<div class="tooltip" id="tooltip"></div>
+
+<script src="diagram.js"></script>
+<script>
+/* ── Page init ─────────────────────────────────── */
+renderNav('infrastructure');
+const diagram = initDiagram({ initialScale: 0.72, initialX: 50, initialY: 10, fitScale: 0.6, fitX: 30, fitY: 0 });
+initTooltips();
+
+/* ── Draw all edges ───────────────────────────── */
+window.addEventListener('load', () => {
+  const svg = document.getElementById('svg');
+  const $ = id => document.getElementById(id);
+
+  // PostgreSQL → MongoDB (secondary storage link)
+  drawArrow(svg, 'b-postgres', 'b-mongodb', bc($('b-postgres')), tc($('b-mongodb')), 'var(--orange)', true);
+
+  // Clerk → Svix (Clerk uses Svix for webhooks)
+  drawArrow(svg, 'b-clerk', 'b-svix', bc($('b-clerk')), tc($('b-svix')), 'var(--red)');
+
+  // OpenAI → Langfuse (observability)
+  drawArrow(svg, 'b-openai', 'b-langfuse', bc($('b-openai')), tc($('b-langfuse')), 'var(--purple)');
+
+  // Gemini → Langfuse (observability)
+  drawArrow(svg, 'b-gemini', 'b-langfuse', bc($('b-gemini')), tc($('b-langfuse')), 'var(--purple)', true);
+
+  // Docker → Server (deployment chain)
+  drawArrow(svg, 'b-docker', 'b-server', bc($('b-docker')), tc($('b-server')), 'var(--teal)');
+
+  // Cross-column: S3 → Docker (S3 accessed by backend in Docker)
+  drawLine(svg, 'b-s3', 'b-docker', rc($('b-s3')), lc($('b-docker')), 'var(--pink)', true);
+
+  // Cross-column: PostgreSQL → Docker (DB accessed by backend in Docker)
+  drawLine(svg, 'b-postgres', 'b-docker', rc($('b-postgres')), lc($('b-docker')), 'var(--orange)', true);
+
+  // Cross-column: Clerk → Docker (Clerk accessed by backend)
+  drawLine(svg, 'b-clerk', 'b-docker', rc($('b-clerk')), lc($('b-docker')), 'var(--red)', true);
+
+  // Cross-column: Stripe → Docker (Stripe accessed by backend)
+  drawLine(svg, 'b-stripe', 'b-docker', rc($('b-stripe')), lc($('b-docker')), 'var(--pink)', true);
+
+  initSelection();
+  diagram.apply();
+});
+</script>
+</body>
+</html>

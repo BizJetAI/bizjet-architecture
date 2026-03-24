@@ -1,0 +1,738 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BizJet AI Architecture</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <h1>BizJet</h1>
+    <span class="sep">/</span>
+    <span class="sub">Architecture</span>
+    <div class="controls">
+      <button onclick="diagram.resetView()">Reset</button>
+      <button onclick="diagram.fitAll()">Fit</button>
+    </div>
+  </div>
+  <div class="nav-tabs" id="navTabs"></div>
+</div>
+
+<div class="viewport" id="viewport">
+<div class="canvas" id="canvas">
+<svg class="lines-layer" id="svg"></svg>
+
+<!-- ═══════════════════════════════ ROW 1: LLM Providers ══════════════════ -->
+<div class="sec-label" style="left:60px; top:88px;">LLM Providers</div>
+
+<!-- OpenAI -->
+<div class="box llm-box" id="b-openai" style="left:420px; top:86px; width:260px;"
+     data-tip="Primary LLM. gpt-5.2 for generation & orchestration, gpt-5-mini for routing, critique, guardrails, and email.|Uses AsyncOpenAI + Agents SDK with structured outputs.">
+  <div class="box-header">
+    <span class="box-icon">🧠</span>
+    <span class="box-title">OpenAI</span>
+    <span class="box-badge">Primary</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>gpt-5.2 — generation, orchestration</li>
+      <li>gpt-5-mini — routing, critique, guardrails</li>
+      <li>AsyncOpenAI client (async)</li>
+      <li>Agents SDK (agents, tools, handoffs)</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Gemini -->
+<div class="box llm-box" id="b-gemini" style="left:1360px; top:86px; width:230px;"
+     data-tip="Secondary LLM for two Gemini-specific features.|Uses structured JSON output mode.">
+  <div class="box-header">
+    <span class="box-icon">💎</span>
+    <span class="box-title">Google Gemini</span>
+    <span class="box-badge">Secondary</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>gemini-3-flash-preview</li>
+      <li>JSON response mode (strict)</li>
+      <li>Description rewrite</li>
+      <li>Material selection</li>
+    </ul>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ ROW 2: Input Guardrails ═══════════════ -->
+<div class="h-bar" style="left:60px; top:240px; width:1900px; height:38px;
+     border-color: rgba(248,113,113,0.3); background: var(--red-dim);">
+  <div class="h-label" style="color: var(--red);">Input Guardrails</div>
+  <div class="h-tags">
+    <span class="h-tag" style="background:rgba(248,113,113,0.10); color:var(--red); border:1px solid rgba(248,113,113,0.2);">Topic Classification (gpt-5-mini)</span>
+    <span class="h-tag" style="background:rgba(248,113,113,0.10); color:var(--red); border:1px solid rgba(248,113,113,0.2);">Prompt Injection Detection</span>
+    <span class="h-tag" style="background:rgba(248,113,113,0.10); color:var(--red); border:1px solid rgba(248,113,113,0.2);">Confidence &gt; 0.7</span>
+    <span class="h-tag" style="background:rgba(248,113,113,0.10); color:var(--red); border:1px solid rgba(248,113,113,0.2);">Paid Tier Gate</span>
+    <span class="h-tag" style="background:rgba(248,113,113,0.10); color:var(--red); border:1px solid rgba(248,113,113,0.2);">Project Access Verification</span>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ ROW 3: Orchestrator Agent (HERO) ══════ -->
+<div class="sec-label" style="left:60px; top:300px;">Ask AI — Multi-Agent System</div>
+
+<div class="box router-box" id="b-router" style="left:320px; top:318px; width:540px;"
+     data-tip="Central orchestrator with flat routing. Single gpt-5.2 agent dispatches to 7 domain sub-agents via function tools.|Read-only — directs users to 'Create with AI' for mutations. Max 25 turns. SSE streaming.">
+  <div class="box-header">
+    <span class="box-icon">🤖</span>
+    <span class="box-title">Orchestrator Agent</span>
+    <span class="box-badge">gpt-5.2 · OpenAI Agents SDK</span>
+  </div>
+  <div class="box-body">
+    <div class="routing-chip">Multi-Agent Orchestration · Flat Routing</div>
+    <div class="box-subtitle" style="margin-bottom: 8px;">
+      Single orchestrator dispatches to 7 domain sub-agents via function tools.<br>
+      Read-only — all queries, no mutations. Max 25 turns. SSE streaming.
+    </div>
+    <div style="display: flex; gap: 28px;">
+      <div>
+        <div class="box-subtitle" style="color:var(--blue); font-weight:500;">Routing Behavior</div>
+        <ul class="tool-list">
+          <li>Flat dispatch — no hierarchy</li>
+          <li>Tool selection per user intent</li>
+          <li>Multi-tool calls per turn</li>
+          <li>Handoff → Redirect Agent</li>
+        </ul>
+      </div>
+      <div>
+        <div class="box-subtitle" style="color:var(--blue); font-weight:500;">Capabilities</div>
+        <ul class="tool-list">
+          <li>18 tools across 7 domains</li>
+          <li>Image & document analysis</li>
+          <li>Dynamic date/time injection</li>
+          <li>10-message context window</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Redirect Agent -->
+<div class="box agent-box" id="b-redirect" style="left:1460px; top:330px; width:190px;"
+     data-tip="Off-topic handler. Invoked via handoff from orchestrator.|Polite category-specific redirect messages.">
+  <div class="box-header">
+    <span class="box-icon">↩️</span>
+    <span class="box-title">Redirect Agent</span>
+    <span class="box-badge">gpt-5-mini</span>
+  </div>
+  <div class="box-body">
+    <div class="box-subtitle">Off-topic handler</div>
+    <ul class="tool-list">
+      <li>get_redirect_response</li>
+      <li>stop_on_first_tool</li>
+    </ul>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ ROW 4: Sub-Agents ═════════════════════ -->
+<div class="h-bar" style="left:60px; top:550px; width:1590px; height:26px;
+     border-color: rgba(59,130,246,0.2); background: rgba(59,130,246,0.03);">
+  <div class="h-label" style="color:var(--blue); font-size:9px;">Flat Routing — Domain Sub-Agents (read-only tool groups)</div>
+</div>
+
+<!-- Project -->
+<div class="box agent-box" id="b-a-proj" style="left:60px; top:590px; width:170px;"
+     data-tip="Queries project details — title, description, status, dates, settings.">
+  <div class="box-header">
+    <span class="box-icon">📁</span>
+    <span class="box-title">Project Agent</span>
+    <span class="box-badge">1 tool</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list"><li>get_project_details</li></ul>
+  </div>
+</div>
+
+<!-- Estimate -->
+<div class="box agent-box" id="b-a-est" style="left:250px; top:590px; width:190px;"
+     data-tip="Queries estimates — line items, groups, cost breakdowns, totals, options, and org price table.">
+  <div class="box-header">
+    <span class="box-icon">🧮</span>
+    <span class="box-title">Estimate Agent</span>
+    <span class="box-badge">4 tools</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>get_estimate_details</li>
+      <li>calculate_estimate_totals</li>
+      <li>get_estimate_options</li>
+      <li>get_org_price_table</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Schedule -->
+<div class="box agent-box" id="b-a-sched" style="left:460px; top:590px; width:170px;"
+     data-tip="Queries schedule tasks — milestones, durations, dependencies, status.">
+  <div class="box-header">
+    <span class="box-icon">📅</span>
+    <span class="box-title">Schedule Agent</span>
+    <span class="box-badge">1 tool</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list"><li>get_schedule_tasks</li></ul>
+  </div>
+</div>
+
+<!-- Lead -->
+<div class="box agent-box" id="b-a-lead" style="left:650px; top:590px; width:200px;"
+     data-tip="9 specialized lead query tools — search, analytics, revenue forecasting, follow-up tracking, overdue detection.">
+  <div class="box-header">
+    <span class="box-icon">🎯</span>
+    <span class="box-title">Lead Agent</span>
+    <span class="box-badge">9 tools</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>query_leads</li>
+      <li>get_lead_details</li>
+      <li>search_leads_by_name</li>
+      <li>get_lead_analytics</li>
+      <li>get_revenue_forecast_by_status</li>
+      <li>get_projects_from_lead</li>
+      <li>find_lead_for_project</li>
+      <li>get_upcoming_followups</li>
+      <li>get_overdue_leads</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Change Order -->
+<div class="box agent-box" id="b-a-co" style="left:870px; top:590px; width:200px;"
+     data-tip="Queries change orders and calculates totals — additions, modifications, credits.">
+  <div class="box-header">
+    <span class="box-icon">🔀</span>
+    <span class="box-title">Change Order Agent</span>
+    <span class="box-badge">2 tools</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>get_change_orders</li>
+      <li>calculate_change_order_totals</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Todo -->
+<div class="box agent-box" id="b-a-todo" style="left:1090px; top:590px; width:160px;"
+     data-tip="Queries todos with status filtering — org, project, and user scoped.">
+  <div class="box-header">
+    <span class="box-icon">✅</span>
+    <span class="box-title">Todo Agent</span>
+    <span class="box-badge">1 tool</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list"><li>get_todos</li></ul>
+  </div>
+</div>
+
+<!-- File -->
+<div class="box agent-box" id="b-a-file" style="left:1270px; top:590px; width:180px;"
+     data-tip="Processes file attachments — S3 download, base64 encode, send to OpenAI for vision/reading.|Supports images (≤20MB), docs (≤10MB), max 5 per message.">
+  <div class="box-header">
+    <span class="box-icon">📎</span>
+    <span class="box-title">File Agent</span>
+    <span class="box-badge">Attachments</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>S3 download → base64</li>
+      <li>PNG, JPEG, WebP (≤20MB)</li>
+      <li>PDF, TXT, MD, DOCX, PPTX</li>
+      <li>Max 5 files / message</li>
+    </ul>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ ROW 6: Create with AI ═════════════════ -->
+<div class="sec-label" style="left:60px; top:810px;">Create with AI — Generate ↔ Critique Loop</div>
+
+<!-- Critique bar -->
+<div class="h-bar" style="left:60px; top:835px; width:1200px; height:30px;
+     border-color: rgba(251,191,36,0.25); background: rgba(251,191,36,0.04);">
+  <div class="h-label" style="color:var(--yellow);">Critique Agents (gpt-5-mini)</div>
+  <div class="h-tags">
+    <span class="h-tag" style="background:rgba(251,191,36,0.08); color:var(--yellow); border:1px solid rgba(251,191,36,0.2);">Score ≥ 7/10 to pass</span>
+    <span class="h-tag" style="background:rgba(251,191,36,0.08); color:var(--yellow); border:1px solid rgba(251,191,36,0.2);">Max 3 iterations</span>
+    <span class="h-tag" style="background:rgba(251,191,36,0.08); color:var(--yellow); border:1px solid rgba(251,191,36,0.2);">PASS / FAIL verdict</span>
+    <span class="h-tag" style="background:rgba(251,191,36,0.08); color:var(--yellow); border:1px solid rgba(251,191,36,0.2);">Feedback loop on failure</span>
+  </div>
+</div>
+
+<!-- Generator / Critique pairs — each pair stacked vertically -->
+
+<!-- Estimate -->
+<div class="box gen-box" id="b-g-est" style="left:60px; top:880px; width:210px;"
+     data-tip="Generates full estimates with groups, line items, quantities, costs.|Project-type templates. Validates vs org settings.">
+  <div class="box-header">
+    <span class="box-icon">📊</span>
+    <span class="box-title">Estimate Generator</span>
+    <span class="box-badge">gpt-5.2</span>
+  </div>
+  <div class="box-body">
+    <div class="box-subtitle">EstimateGenerationService</div>
+    <ul class="tool-list">
+      <li>Markdown → JSONB groups/items</li>
+      <li>Project-type templates</li>
+      <li>Org price table reference</li>
+      <li>Cost category/type validation</li>
+    </ul>
+  </div>
+</div>
+<div class="box critique-box" id="b-c-est" style="left:80px; top:1080px; width:170px;">
+  <div class="box-header">
+    <span class="box-icon">⚖️</span>
+    <span class="box-title">Estimate Critic</span>
+    <span class="box-badge">gpt-5-mini</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Missing scope check</li>
+      <li>Cost reasonableness</li>
+      <li>Project type match</li>
+      <li>Instruction adherence</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Schedule -->
+<div class="box gen-box" id="b-g-sched" style="left:290px; top:880px; width:210px;"
+     data-tip="Generates schedules — tasks, dates, durations, dependencies, milestones.|Aligns with estimate groups. Future-dated.">
+  <div class="box-header">
+    <span class="box-icon">📅</span>
+    <span class="box-title">Schedule Generator</span>
+    <span class="box-badge">gpt-5.2</span>
+  </div>
+  <div class="box-body">
+    <div class="box-subtitle">ScheduleGenerationService</div>
+    <ul class="tool-list">
+      <li>JSON tasks with dependencies</li>
+      <li>Aligns with estimate groups</li>
+      <li>Date ordering validation</li>
+      <li>Milestone flag support</li>
+    </ul>
+  </div>
+</div>
+<div class="box critique-box" id="b-c-sched" style="left:310px; top:1080px; width:170px;">
+  <div class="box-header">
+    <span class="box-icon">⚖️</span>
+    <span class="box-title">Schedule Critic</span>
+    <span class="box-badge">gpt-5-mini</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Task sequencing logic</li>
+      <li>Date realism check</li>
+      <li>Dependency validation</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Change Order -->
+<div class="box gen-box" id="b-g-co" style="left:520px; top:880px; width:210px;"
+     data-tip="Generates change orders from NL scope descriptions.|Addition / modification / credit. Avoids duplicating original scope.">
+  <div class="box-header">
+    <span class="box-icon">📝</span>
+    <span class="box-title">CO Generator</span>
+    <span class="box-badge">gpt-5.2</span>
+  </div>
+  <div class="box-body">
+    <div class="box-subtitle">ChangeOrderGenerationService</div>
+    <ul class="tool-list">
+      <li>NL scope → structured CO</li>
+      <li>Addition / modification / credit</li>
+      <li>Existing estimate context</li>
+      <li>Negative qty for credits</li>
+    </ul>
+  </div>
+</div>
+<div class="box critique-box" id="b-c-co" style="left:540px; top:1080px; width:170px;">
+  <div class="box-header">
+    <span class="box-icon">⚖️</span>
+    <span class="box-title">CO Critic</span>
+    <span class="box-badge">gpt-5-mini</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Scope accuracy</li>
+      <li>Cost impact review</li>
+      <li>Type classification</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Lead Intake -->
+<div class="box gen-box" id="b-g-lead" style="left:750px; top:880px; width:210px;"
+     data-tip="Extracts structured lead data from unstructured text.|Email bodies, phone notes, form submissions.">
+  <div class="box-header">
+    <span class="box-icon">📥</span>
+    <span class="box-title">Lead Intake Gen</span>
+    <span class="box-badge">gpt-5.2</span>
+  </div>
+  <div class="box-body">
+    <div class="box-subtitle">LeadIntakeGenerationService</div>
+    <ul class="tool-list">
+      <li>Unstructured → structured lead</li>
+      <li>Email body / phone notes</li>
+      <li>Name, email, phone extract</li>
+      <li>Project type classification</li>
+    </ul>
+  </div>
+</div>
+<div class="box critique-box" id="b-c-lead" style="left:770px; top:1080px; width:170px;">
+  <div class="box-header">
+    <span class="box-icon">⚖️</span>
+    <span class="box-title">Lead Intake Critic</span>
+    <span class="box-badge">gpt-5-mini</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Data completeness</li>
+      <li>Field accuracy</li>
+      <li>Classification check</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Price Table -->
+<div class="box gen-box" id="b-g-price" style="left:980px; top:880px; width:210px;"
+     data-tip="Learns from past estimates to build master price book.|LS normalization, cross-project averaging, dedup.">
+  <div class="box-header">
+    <span class="box-icon">💰</span>
+    <span class="box-title">Price Table Learner</span>
+    <span class="box-badge">gpt-5.2</span>
+  </div>
+  <div class="box-body">
+    <div class="box-subtitle">PriceTableLearningService</div>
+    <ul class="tool-list">
+      <li>Multi-project analysis</li>
+      <li>LS → SF/EA normalization</li>
+      <li>Cross-project cost averaging</li>
+      <li>Duplicate avoidance</li>
+    </ul>
+  </div>
+</div>
+<div class="box critique-box" id="b-c-price" style="left:1000px; top:1080px; width:170px;">
+  <div class="box-header">
+    <span class="box-icon">⚖️</span>
+    <span class="box-title">Price Table Critic</span>
+    <span class="box-badge">gpt-5-mini</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Unit normalization check</li>
+      <li>Cost reasonableness</li>
+      <li>Deduplication review</li>
+    </ul>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ Utility AI Services ═══════════════════ -->
+<div class="sec-label" style="left:1240px; top:810px;">Utility AI Services</div>
+
+<div class="box util-box" id="b-u-email" style="left:1240px; top:880px; width:180px;"
+     data-tip="Professional email subject + body for estimates & change orders.|Structured outputs (strict schema).">
+  <div class="box-header">
+    <span class="box-icon">✉️</span>
+    <span class="box-title">Email Generator</span>
+    <span class="box-badge">gpt-5-mini</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Estimate email content</li>
+      <li>CO email content</li>
+      <li>Structured output (strict)</li>
+    </ul>
+  </div>
+</div>
+
+<div class="box util-box" id="b-u-sales" style="left:1440px; top:880px; width:180px;"
+     data-tip="Analyzes lead pipeline — win rates, revenue, follow-ups, stale leads.|Returns 3-5 actionable insights.">
+  <div class="box-header">
+    <span class="box-icon">📈</span>
+    <span class="box-title">Sales Intelligence</span>
+    <span class="box-badge">gpt-5-mini</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Win rate analysis</li>
+      <li>Revenue forecasting</li>
+      <li>Stale lead detection</li>
+      <li>3-5 actionable insights</li>
+    </ul>
+  </div>
+</div>
+
+<div class="box util-box" id="b-u-rewrite" style="left:1240px; top:1000px; width:180px;"
+     data-tip="Rewrites estimate item descriptions to be more professional.|Preserves formatting. 1.5-2x expansion. Gemini.">
+  <div class="box-header">
+    <span class="box-icon">✏️</span>
+    <span class="box-title">Desc. Rewrite</span>
+    <span class="box-badge">Gemini</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Item description enhancement</li>
+      <li>Preserves formatting</li>
+      <li>1.5-2x length expansion</li>
+    </ul>
+  </div>
+</div>
+
+<div class="box util-box" id="b-u-sel" style="left:1440px; top:1000px; width:180px;"
+     data-tip="Material/product selection suggestions by room + category.|Gemini JSON output.">
+  <div class="box-header">
+    <span class="box-icon">🎨</span>
+    <span class="box-title">AI Selection</span>
+    <span class="box-badge">Gemini</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Material suggestions</li>
+      <li>Room + category context</li>
+      <li>Predefined categories</li>
+    </ul>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ ROW 7: Business Modules ═══════════════ -->
+<div class="sec-label" style="left:60px; top:1248px;">Business Modules — Data Layer</div>
+
+<div class="box module-box" style="left:60px;   top:1328px; width:145px;"><div class="box-header"><span class="box-icon">📁</span><span class="box-title">Projects</span><span class="box-badge">CRUD</span></div></div>
+<div class="box module-box" style="left:225px;  top:1328px; width:145px;"><div class="box-header"><span class="box-icon">🧮</span><span class="box-title">Estimates</span><span class="box-badge">CRUD</span></div></div>
+<div class="box module-box" style="left:390px;  top:1328px; width:145px;"><div class="box-header"><span class="box-icon">📅</span><span class="box-title">Schedule</span><span class="box-badge">CRUD</span></div></div>
+<div class="box module-box" style="left:555px;  top:1328px; width:145px;"><div class="box-header"><span class="box-icon">🎯</span><span class="box-title">Leads</span><span class="box-badge">CRUD</span></div></div>
+<div class="box module-box" style="left:720px;  top:1328px; width:160px;"><div class="box-header"><span class="box-icon">🔀</span><span class="box-title">Change Orders</span><span class="box-badge">CRUD</span></div></div>
+<div class="box module-box" style="left:900px;  top:1328px; width:145px;"><div class="box-header"><span class="box-icon">✅</span><span class="box-title">Todos</span><span class="box-badge">CRUD</span></div></div>
+<div class="box module-box" style="left:1065px; top:1328px; width:145px;"><div class="box-header"><span class="box-icon">📎</span><span class="box-title">Files / S3</span><span class="box-badge">Storage</span></div></div>
+<div class="box module-box" style="left:1230px; top:1328px; width:145px;"><div class="box-header"><span class="box-icon">💰</span><span class="box-title">Price Table</span><span class="box-badge">Org Settings</span></div></div>
+
+
+<!-- ═══════════════════════════════ Data Stores ═══════════════════════════ -->
+<div class="h-bar" style="left:60px; top:1388px; width:1315px; height:34px;
+     border-color: rgba(100,116,139,0.3); background: rgba(100,116,139,0.05);">
+  <div class="h-label" style="color:var(--text-muted);">Data Stores</div>
+  <div class="h-tags">
+    <span class="h-tag" style="background:rgba(100,116,139,0.08); color:var(--text-dim); border:1px solid rgba(100,116,139,0.2);">PostgreSQL (asyncpg)</span>
+    <span class="h-tag" style="background:rgba(100,116,139,0.08); color:var(--text-dim); border:1px solid rgba(100,116,139,0.2);">AWS S3</span>
+    <span class="h-tag" style="background:rgba(100,116,139,0.08); color:var(--text-dim); border:1px solid rgba(100,116,139,0.2);">Upstash Vector DB</span>
+    <span class="h-tag" style="background:rgba(100,116,139,0.08); color:var(--text-dim); border:1px solid rgba(100,116,139,0.2);">MongoDB</span>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ RAGAS Evaluation (bottom bar) ═════════ -->
+<div class="h-bar" style="left:60px; top:1442px; width:1900px; height:38px;
+     border-color: rgba(251,191,36,0.25); background: var(--yellow-dim);">
+  <div class="h-label" style="color:var(--yellow);">RAGAS Evaluation Framework</div>
+  <div class="h-tags">
+    <span class="h-tag" style="background:rgba(251,191,36,0.08); color:var(--yellow); border:1px solid rgba(251,191,36,0.2);">Goal Accuracy ≥ 0.8</span>
+    <span class="h-tag" style="background:rgba(251,191,36,0.08); color:var(--yellow); border:1px solid rgba(251,191,36,0.2);">Tool Call Accuracy ≥ 0.9</span>
+    <span class="h-tag" style="background:rgba(251,191,36,0.08); color:var(--yellow); border:1px solid rgba(251,191,36,0.2);">Tool Call F1 ≥ 0.85</span>
+    <span class="h-tag" style="background:rgba(251,191,36,0.08); color:var(--yellow); border:1px solid rgba(251,191,36,0.2);">Response Completeness ≥ 0.8</span>
+    <span class="h-tag" style="background:rgba(251,191,36,0.08); color:var(--yellow); border:1px solid rgba(251,191,36,0.2);">Scenario-Based Testing</span>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ Cross-cutting — Observability ══════════ -->
+<div class="h-bar" style="left:60px; top:1496px; width:1900px; height:38px;
+     border-color: rgba(45,212,191,0.25); background: var(--teal-dim);">
+  <div class="h-label" style="color:var(--teal);">Observability</div>
+  <div class="h-tags">
+    <span class="h-tag" style="background:rgba(45,212,191,0.10); color:var(--teal); border:1px solid rgba(45,212,191,0.2);">Langfuse Tracing</span>
+    <span class="h-tag" style="background:rgba(45,212,191,0.10); color:var(--teal); border:1px solid rgba(45,212,191,0.2);">OpenAI Dashboard (store=true + metadata)</span>
+    <span class="h-tag" style="background:rgba(45,212,191,0.10); color:var(--teal); border:1px solid rgba(45,212,191,0.2);">Per-service Tracing (service, step, org, user)</span>
+    <span class="h-tag" style="background:rgba(45,212,191,0.10); color:var(--teal); border:1px solid rgba(45,212,191,0.2);">SSE Event Stream (content, tool_start, tool_complete, done)</span>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ RIGHT COLUMN: Grounding + Prompts ═════ -->
+<div class="sec-label" style="left:1680px; top:300px;">Grounding & Context</div>
+
+<!-- Vector Search (right side, separate from main flow) -->
+<div class="box ground-box" id="b-vector" style="left:1680px; top:325px; width:280px;"
+     data-tip="Vector search for grounding AI responses with relevant document context.|Upstash Vector DB. File pipeline: upload → parse → chunk → embed → index.">
+  <div class="box-header">
+    <span class="box-icon">🔍</span>
+    <span class="box-title">Vector Search — Grounding</span>
+    <span class="box-badge">Upstash Vector DB</span>
+  </div>
+  <div class="box-body">
+    <div class="box-subtitle">Document Pipeline</div>
+    <ul class="tool-list">
+      <li>Upload → Parse → Chunk</li>
+      <li>Embed → Index → Query</li>
+      <li>File status tracking (6 states)</li>
+    </ul>
+    <div class="box-subtitle" style="margin-top:6px;">Capabilities</div>
+    <ul class="tool-list">
+      <li>Semantic document retrieval</li>
+      <li>Context injection into agents</li>
+      <li>RAG pipeline integration</li>
+    </ul>
+    <div class="box-subtitle" style="margin-top:6px;">Data Sources</div>
+    <ul class="tool-list">
+      <li>Project files (S3)</li>
+      <li>Estimates & change orders</li>
+      <li>Org price table entries</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Prompt Registry (right side, below vector search) -->
+<div class="box ground-box" id="b-prompts" style="left:1680px; top:710px; width:280px;"
+     data-tip="All prompts centralized in /core/agents/sdk/prompts/ and exported via registry.|Generation, critique, examples, and SOP templates for each domain.">
+  <div class="box-header">
+    <span class="box-icon">📜</span>
+    <span class="box-title">Prompt Registry</span>
+    <span class="box-badge">10+ templates</span>
+  </div>
+  <div class="box-body" style="display:flex; gap:16px;">
+    <div>
+      <ul class="tool-list">
+        <li>orchestrator_agent</li>
+        <li>redirect_agent</li>
+        <li>estimate_generation</li>
+        <li>estimate_critique</li>
+        <li>estimate_examples</li>
+      </ul>
+    </div>
+    <div>
+      <ul class="tool-list">
+        <li>schedule_generation</li>
+        <li>schedule_critique</li>
+        <li>change_order_*</li>
+        <li>price_table_*</li>
+        <li>lead_intake_*</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+
+</div><!-- canvas -->
+</div><!-- viewport -->
+
+<div class="zoom-badge" id="zoomBadge">100%</div>
+<div class="tooltip" id="tooltip"></div>
+
+<script src="diagram.js"></script>
+<script>
+/* ── Page init ─────────────────────────────────── */
+renderNav('ai-architecture');
+const diagram = initDiagram({ initialScale: 0.68, initialX: 20, initialY: -10, fitScale: 0.58, fitX: 40, fitY: 0 });
+initTooltips();
+
+/* ── Draw all edges ───────────────────────────── */
+window.addEventListener('load', () => {
+  const svg = document.getElementById('svg');
+  const $ = id => document.getElementById(id);
+
+  // OpenAI → Router
+  drawArrow(svg, 'b-openai', 'b-router', bc($('b-openai')), tc($('b-router')), 'var(--purple)');
+
+  // Gemini → Utility
+  drawArrow(svg, 'b-gemini', 'b-u-rewrite', bc($('b-gemini')), tc($('b-u-rewrite')), 'var(--purple)');
+  drawArrow(svg, 'b-gemini', 'b-u-sel', bc($('b-gemini')), tc($('b-u-sel')), 'var(--purple)');
+
+  // Router → sub-agents
+  ['b-a-proj','b-a-est','b-a-sched','b-a-lead','b-a-co','b-a-todo','b-a-file'].forEach(id => {
+    drawArrow(svg, 'b-router', id, bc($('b-router')), tc($(id)), 'var(--blue)');
+  });
+
+  // Router → Redirect (handoff for off-topic)
+  drawArrow(svg, 'b-router', 'b-redirect', rc($('b-router')), lc($('b-redirect')), 'var(--blue)', true);
+
+  // Sub-agents → Redirect (off-topic handoff path)
+  ['b-a-proj','b-a-est','b-a-sched','b-a-lead','b-a-co','b-a-todo','b-a-file'].forEach(id => {
+    drawLine(svg, id, 'b-redirect', rc($(id)), lc($('b-redirect')), 'var(--blue)', true);
+  });
+
+  // Vector Search (grounding) ← Router
+  drawLine(svg, 'b-router', 'b-vector', rc($('b-router')), lc($('b-vector')), 'var(--cyan)', true);
+
+  // Vector Search → Generators
+  drawLine(svg, 'b-vector', 'b-g-est', lc($('b-vector')), rc($('b-g-est')), 'var(--cyan)', true);
+
+  // Sub-agents → corresponding Generators
+  [['b-a-est','b-g-est'],['b-a-sched','b-g-sched'],['b-a-co','b-g-co'],['b-a-lead','b-g-lead']].forEach(([a,g]) => {
+    drawArrow(svg, a, g, bc($(a)), tc($(g)), 'var(--green)');
+  });
+  drawArrow(svg, 'b-a-est', 'b-g-price', bc($('b-a-est')), tc($('b-g-price')), 'var(--green)', true);
+
+  // OpenAI → generators
+  ['b-g-est','b-g-sched','b-g-co','b-g-lead','b-g-price'].forEach(id => {
+    drawLine(svg, 'b-openai', id, bc($('b-openai')), tc($(id)), 'var(--purple)', true);
+  });
+
+  // OpenAI → utility
+  drawLine(svg, 'b-openai', 'b-u-email', bc($('b-openai')), tc($('b-u-email')), 'var(--purple)', true);
+  drawLine(svg, 'b-openai', 'b-u-sales', bc($('b-openai')), tc($('b-u-sales')), 'var(--purple)', true);
+
+  // Generator ↔ Critique (bidirectional)
+  [['b-g-est','b-c-est'],['b-g-sched','b-c-sched'],['b-g-co','b-c-co'],['b-g-lead','b-c-lead'],['b-g-price','b-c-price']].forEach(([g,c]) => {
+    const gb = bc($(g)), ct = tc($(c));
+    drawArrow(svg, g, c, {x:gb.x-8,y:gb.y}, {x:ct.x-8,y:ct.y}, 'var(--yellow)');
+    drawArrow(svg, c, g, {x:ct.x+8,y:ct.y}, {x:gb.x+8,y:gb.y}, 'var(--yellow)', true);
+  });
+
+  // Sub-agents → Critique agents
+  [['b-a-est','b-c-est'],['b-a-sched','b-c-sched'],['b-a-co','b-c-co'],['b-a-lead','b-c-lead']].forEach(([a,c]) => {
+    drawArrow(svg, a, c, bc($(a)), tc($(c)), 'var(--yellow)', true);
+  });
+  drawArrow(svg, 'b-a-est', 'b-c-price', bc($('b-a-est')), tc($('b-c-price')), 'var(--yellow)', true);
+
+  // Estimate Agent → Utility AI
+  drawArrow(svg, 'b-a-est', 'b-u-email', bc($('b-a-est')), tc($('b-u-email')), 'var(--orange)', true);
+  drawArrow(svg, 'b-a-est', 'b-u-rewrite', bc($('b-a-est')), tc($('b-u-rewrite')), 'var(--orange)', true);
+
+  // Sub-agents → OpenAI
+  ['b-a-est','b-a-sched','b-a-co','b-a-lead'].forEach(id => {
+    drawLine(svg, 'b-openai', id, bc($('b-openai')), tc($(id)), 'var(--purple)', true);
+  });
+
+  // Sub-agents → Prompt Registry
+  ['b-a-est','b-a-sched','b-a-co','b-a-lead'].forEach(id => {
+    drawLine(svg, id, 'b-prompts', rc($(id)), lc($('b-prompts')), 'var(--cyan)', true);
+  });
+
+  // Estimate Agent → Gemini
+  drawLine(svg, 'b-a-est', 'b-gemini', rc($('b-a-est')), bc($('b-gemini')), 'var(--purple)', true);
+
+  // Prompt Registry → Router
+  drawLine(svg, 'b-prompts', 'b-router', lc($('b-prompts')), rc($('b-router')), 'var(--cyan)', true);
+
+  // Prompt Registry → generators
+  ['b-g-est','b-g-sched','b-g-co','b-g-lead','b-g-price'].forEach(id => {
+    drawLine(svg, 'b-prompts', id, lc($('b-prompts')), rc($(id)), 'var(--cyan)', true);
+  });
+
+  // Prompt Registry → critics
+  ['b-c-est','b-c-sched','b-c-co','b-c-lead','b-c-price'].forEach(id => {
+    drawLine(svg, 'b-prompts', id, lc($('b-prompts')), rc($(id)), 'var(--cyan)', true);
+  });
+
+  initSelection();
+  diagram.apply();
+});
+</script>
+</body>
+</html>

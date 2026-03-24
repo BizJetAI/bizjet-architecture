@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BizJet Auth & Security</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <h1>BizJet</h1>
+    <span class="sep">/</span>
+    <span class="sub">Architecture</span>
+    <div class="controls">
+      <button onclick="diagram.resetView()">Reset</button>
+      <button onclick="diagram.fitAll()">Fit</button>
+    </div>
+  </div>
+  <div class="nav-tabs" id="navTabs"></div>
+</div>
+
+<div class="viewport" id="viewport">
+<div class="canvas" id="canvas">
+<svg class="lines-layer" id="svg"></svg>
+
+
+<!-- ═══════════════════════════════ MAIN FLOW: Authentication Flow ═══════ -->
+<div class="sec-label" style="left:60px; top:20px;">Authentication Flow</div>
+
+
+<!-- ═══════════════════════════════ Step 1: User Entry ═══════════════════ -->
+
+<!-- Sign In -->
+<div class="box auth-box" id="b-signin" style="left:60px; top:60px; width:180px;"
+     data-tip="Clerk-hosted sign-in page. Supports email/password, Google OAuth, SSO, and optional MFA.|Embedded as React component in Next.js.">
+  <div class="box-header">
+    <span class="box-icon">🔑</span>
+    <span class="box-title">Sign In</span>
+    <span class="box-badge">Clerk</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Email + password</li>
+      <li>Google OAuth</li>
+      <li>SSO support</li>
+      <li>MFA (optional)</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Sign Up -->
+<div class="box auth-box" id="b-signup" style="left:60px; top:220px; width:180px;"
+     data-tip="New user registration via Clerk. Creates user + org, sends verification email.|Invitation flow for team members with role pre-assignment.">
+  <div class="box-header">
+    <span class="box-icon">📝</span>
+    <span class="box-title">Sign Up</span>
+    <span class="box-badge">Clerk</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Email verification</li>
+      <li>Org creation</li>
+      <li>Invitation flow</li>
+      <li>Role assignment</li>
+    </ul>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ Step 2: Token Generation ════════════ -->
+
+<!-- Clerk Cloud -->
+<div class="box ext-box" id="b-clerk-cloud" style="left:320px; top:60px; width:220px;"
+     data-tip="Clerk SaaS platform handles identity. Issues RS256-signed JWTs with user_id, org_id claims.|Manages sessions, orgs, and dispatches webhooks on changes.">
+  <div class="box-header">
+    <span class="box-icon">☁️</span>
+    <span class="box-title">Clerk Cloud</span>
+    <span class="box-badge">Identity Provider</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>User management</li>
+      <li>Session handling</li>
+      <li>JWT issuance (RS256)</li>
+      <li>Organization management</li>
+      <li>Webhook dispatch</li>
+    </ul>
+  </div>
+</div>
+
+<!-- JWT Token -->
+<div class="box mw-box" id="b-jwt" style="left:320px; top:270px; width:200px;"
+     data-tip="RS256-signed JWT with user identity claims. Short-lived with automatic refresh via Clerk.|Contains user_id, org_id, org_role for backend authorization.">
+  <div class="box-header">
+    <span class="box-icon">🎫</span>
+    <span class="box-title">JWT Token</span>
+    <span class="box-badge">RS256</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>user_id claim</li>
+      <li>org_id claim</li>
+      <li>org_role claim</li>
+      <li>Expiration (short-lived)</li>
+      <li>Auto-refresh</li>
+    </ul>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ Step 3: Frontend Guard ══════════════ -->
+
+<!-- Next.js Middleware -->
+<div class="box frontend-box" id="b-nextmw" style="left:620px; top:60px; width:230px;"
+     data-tip="Next.js middleware intercepts all requests. Checks auth status, redirects unauthenticated users.|Public routes: sign-in, sign-up, public pages. Admin routes require admin role.">
+  <div class="box-header">
+    <span class="box-icon">🛡️</span>
+    <span class="box-title">Next.js Middleware</span>
+    <span class="box-badge">middleware.ts</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Route protection</li>
+      <li>Public routes whitelist</li>
+      <li>Auth redirect (sign-in)</li>
+      <li>Admin route guard</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Auth Header Injection -->
+<div class="box frontend-box" id="b-authheader" style="left:620px; top:230px; width:230px;"
+     data-tip="Axios interceptor adds Authorization: Bearer <jwt> to all API requests.|Handles 401 responses with automatic token refresh.">
+  <div class="box-header">
+    <span class="box-icon">📨</span>
+    <span class="box-title">Auth Header Injection</span>
+    <span class="box-badge">Axios</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Bearer token in headers</li>
+      <li>Automatic token refresh</li>
+      <li>Interceptor pattern</li>
+      <li>Error 401 handling</li>
+    </ul>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ Step 4: Backend Validation ══════════ -->
+
+<!-- Auth Middleware -->
+<div class="box mw-box" id="b-authmw" style="left:930px; top:60px; width:240px;"
+     data-tip="FastAPI middleware validates every request JWT. Verifies RS256 signature against Clerk public key.|Extracts user_id, org_id, org_role into request state.">
+  <div class="box-header">
+    <span class="box-icon">🔍</span>
+    <span class="box-title">auth_middleware.py</span>
+    <span class="box-badge">JWT Validation</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>JWT signature verification</li>
+      <li>Token expiration check</li>
+      <li>Claims extraction</li>
+      <li>Request ID tracking</li>
+    </ul>
+  </div>
+</div>
+
+<!-- User Context -->
+<div class="box service-box" id="b-userctx" style="left:930px; top:240px; width:220px;"
+     data-tip="Request-scoped user identity container. Available to all services via dependency injection.|Provides user_id, org_id, role for authorization decisions.">
+  <div class="box-header">
+    <span class="box-icon">👤</span>
+    <span class="box-title">User Context</span>
+    <span class="box-badge">Request-scoped</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>user_id</li>
+      <li>organization_id</li>
+      <li>org_role</li>
+      <li>Injected via Depends()</li>
+    </ul>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ Step 5: Authorization ═══════════════ -->
+
+<!-- RBAC -->
+<div class="box auth-box" id="b-rbac" style="left:1250px; top:60px; width:260px;"
+     data-tip="Role-based access control. Admin/member/viewer roles checked at service layer.|Centralized in permissions.py with per-endpoint rules.">
+  <div class="box-header">
+    <span class="box-icon">🏛️</span>
+    <span class="box-title">RBAC — permissions.py</span>
+    <span class="box-badge">Role-Based</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>admin — full access</li>
+      <li>member — standard access</li>
+      <li>viewer — read-only</li>
+      <li>Per-endpoint enforcement</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Service Enforcement -->
+<div class="box service-box" id="b-service-enforce" style="left:1250px; top:230px; width:240px;"
+     data-tip="Services enforce permissions before operations. Validates user owns resource, prevents cross-org access.|All mutations logged with created_by/modified_by audit.">
+  <div class="box-header">
+    <span class="box-icon">⚙️</span>
+    <span class="box-title">Service Enforcement</span>
+    <span class="box-badge">Business Rules</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Permission checks in services</li>
+      <li>Resource ownership validation</li>
+      <li>Cross-org prevention</li>
+      <li>Audit trail logging</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Multi-Tenancy Scoping -->
+<div class="box service-box" id="b-multitenant" style="left:1250px; top:400px; width:240px;"
+     data-tip="All database queries scoped to org_id. DAOs automatically add WHERE org_id = ? to prevent data leakage.|Org settings isolated per organization.">
+  <div class="box-header">
+    <span class="box-icon">🏢</span>
+    <span class="box-title">Multi-Tenancy Scoping</span>
+    <span class="box-badge">Org Isolation</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>org_id on all queries</li>
+      <li>DAO-level WHERE clause</li>
+      <li>Cross-tenant prevention</li>
+      <li>Org settings isolation</li>
+    </ul>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ BOTTOM: Webhook Sync Flow ═══════════ -->
+<div class="sec-label" style="left:60px; top:555px;">Webhook Sync — Clerk → Backend</div>
+
+<div class="h-bar" style="left:60px; top:550px; width:1450px; height:26px;
+     border-color: rgba(248,113,113,0.3); background: var(--red-dim);">
+  <div class="h-label" style="color:var(--red);">Webhook Events — Svix Verification</div>
+</div>
+
+<!-- User Sync -->
+<div class="box ext-box" id="b-wh-user" style="left:60px; top:590px; width:220px;"
+     data-tip="Clerk webhooks for user lifecycle events. Creates/updates/deactivates users in local DB.|All webhooks verified via Svix HMAC signature.">
+  <div class="box-header">
+    <span class="box-icon">👤</span>
+    <span class="box-title">User Sync</span>
+    <span class="box-badge">user.*</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>user.created → create user</li>
+      <li>user.updated → update profile</li>
+      <li>user.deleted → deactivate</li>
+      <li>Svix signature verification</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Membership Sync -->
+<div class="box ext-box" id="b-wh-org" style="left:310px; top:590px; width:240px;"
+     data-tip="Org membership webhooks keep local roles in sync with Clerk.|Role changes propagate immediately to permission enforcement.">
+  <div class="box-header">
+    <span class="box-icon">🏢</span>
+    <span class="box-title">Membership Sync</span>
+    <span class="box-badge">org_membership.*</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>member.created → add to org</li>
+      <li>member.updated → change role</li>
+      <li>member.deleted → remove access</li>
+      <li>Role propagation</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Svix Verification -->
+<div class="box mw-box" id="b-wh-svix" style="left:580px; top:590px; width:200px;"
+     data-tip="All incoming webhooks verified via Svix HMAC-SHA256. Prevents replay attacks and spoofing.|Webhook secret rotated periodically.">
+  <div class="box-header">
+    <span class="box-icon">✅</span>
+    <span class="box-title">Svix Verification</span>
+    <span class="box-badge">HMAC</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Webhook signature check</li>
+      <li>Replay attack prevention</li>
+      <li>Timestamp validation</li>
+      <li>Secret rotation</li>
+    </ul>
+  </div>
+</div>
+
+
+</div><!-- canvas -->
+</div><!-- viewport -->
+
+<div class="zoom-badge" id="zoomBadge">100%</div>
+<div class="tooltip" id="tooltip"></div>
+
+<script src="diagram.js"></script>
+<script>
+/* ── Page init ─────────────────────────────────── */
+renderNav('auth');
+const diagram = initDiagram({ initialScale: 0.72, initialX: 30, initialY: 10, fitScale: 0.6, fitX: 20, fitY: 0 });
+initTooltips();
+
+/* ── Draw all edges ───────────────────────────── */
+window.addEventListener('load', () => {
+  const svg = document.getElementById('svg');
+  const $ = id => document.getElementById(id);
+
+  // Step 1 → Step 2: Sign In/Up → Clerk Cloud
+  drawArrow(svg, 'b-signin', 'b-clerk-cloud', rc($('b-signin')), lc($('b-clerk-cloud')), 'var(--red)');
+  drawArrow(svg, 'b-signup', 'b-clerk-cloud', rc($('b-signup')), lc($('b-clerk-cloud')), 'var(--red)');
+
+  // Step 2: Clerk Cloud → JWT
+  drawArrow(svg, 'b-clerk-cloud', 'b-jwt', bc($('b-clerk-cloud')), tc($('b-jwt')), 'var(--yellow)');
+
+  // Step 2 → Step 3: Clerk Cloud → Next.js Middleware
+  drawArrow(svg, 'b-clerk-cloud', 'b-nextmw', rc($('b-clerk-cloud')), lc($('b-nextmw')), 'var(--blue)');
+
+  // Step 2 → Step 3: JWT → Auth Header Injection
+  drawArrow(svg, 'b-jwt', 'b-authheader', rc($('b-jwt')), lc($('b-authheader')), 'var(--yellow)');
+
+  // Step 3: Next.js Middleware → Auth Header Injection
+  drawArrow(svg, 'b-nextmw', 'b-authheader', bc($('b-nextmw')), tc($('b-authheader')), 'var(--blue)', true);
+
+  // Step 3 → Step 4: Auth Header → Auth Middleware
+  drawArrow(svg, 'b-authheader', 'b-authmw', rc($('b-authheader')), lc($('b-authmw')), 'var(--yellow)');
+
+  // Step 4: Auth Middleware → User Context
+  drawArrow(svg, 'b-authmw', 'b-userctx', bc($('b-authmw')), tc($('b-userctx')), 'var(--green)');
+
+  // Step 4 → Step 5: User Context → RBAC
+  drawArrow(svg, 'b-userctx', 'b-rbac', rc($('b-userctx')), lc($('b-rbac')), 'var(--red)');
+
+  // Step 4 → Step 5: User Context → Service Enforcement
+  drawArrow(svg, 'b-userctx', 'b-service-enforce', rc($('b-userctx')), lc($('b-service-enforce')), 'var(--green)');
+
+  // Step 5: RBAC → Service Enforcement
+  drawArrow(svg, 'b-rbac', 'b-service-enforce', bc($('b-rbac')), tc($('b-service-enforce')), 'var(--red)', true);
+
+  // Step 5: Service Enforcement → Multi-Tenancy
+  drawArrow(svg, 'b-service-enforce', 'b-multitenant', bc($('b-service-enforce')), tc($('b-multitenant')), 'var(--green)');
+
+  // Webhook section: Clerk Cloud → User Sync / Membership Sync
+  drawArrow(svg, 'b-clerk-cloud', 'b-wh-user', bc($('b-clerk-cloud')), tc($('b-wh-user')), 'var(--red)', true);
+  drawArrow(svg, 'b-clerk-cloud', 'b-wh-org', bc($('b-clerk-cloud')), tc($('b-wh-org')), 'var(--red)', true);
+
+  // Webhook section: User Sync / Membership Sync → Svix Verification
+  drawArrow(svg, 'b-wh-user', 'b-wh-svix', rc($('b-wh-user')), lc($('b-wh-svix')), 'var(--yellow)', true);
+  drawArrow(svg, 'b-wh-org', 'b-wh-svix', rc($('b-wh-org')), lc($('b-wh-svix')), 'var(--yellow)', true);
+
+  initSelection();
+  diagram.apply();
+});
+</script>
+</body>
+</html>
