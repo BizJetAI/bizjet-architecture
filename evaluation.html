@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BizJet Evaluation</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <h1>BizJet</h1>
+    <span class="sep">/</span>
+    <span class="sub">Architecture</span>
+    <div class="controls">
+      <button onclick="diagram.resetView()">Reset</button>
+      <button onclick="diagram.fitAll()">Fit</button>
+    </div>
+  </div>
+  <div class="nav-tabs" id="navTabs"></div>
+</div>
+
+<div class="viewport" id="viewport">
+<div class="canvas" id="canvas">
+<svg class="lines-layer" id="svg"></svg>
+
+
+<!-- ═══════════════════════════════ ROW 1: Framework Overview ═══════════════ -->
+<div class="h-bar" style="left:60px; top:60px; width:1560px; height:38px;
+     border-color: rgba(52,211,153,0.3); background: var(--green-dim);">
+  <div class="h-label" style="color: var(--green);">Agent Evaluation Framework</div>
+  <div class="h-tags">
+    <span class="h-tag" style="background:rgba(52,211,153,0.10); color:var(--green); border:1px solid rgba(52,211,153,0.2);">RAGAS-Inspired</span>
+    <span class="h-tag" style="background:rgba(52,211,153,0.10); color:var(--green); border:1px solid rgba(52,211,153,0.2);">Heuristic Scoring</span>
+    <span class="h-tag" style="background:rgba(52,211,153,0.10); color:var(--green); border:1px solid rgba(52,211,153,0.2);">CLI-Driven</span>
+    <span class="h-tag" style="background:rgba(52,211,153,0.10); color:var(--green); border:1px solid rgba(52,211,153,0.2);">CSV Results + Git Commit Tracking</span>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ ROW 2: Test Execution Pipeline ═════════ -->
+<div class="sec-label" style="left:60px; top:120px;">Test Execution Pipeline</div>
+
+<!-- Test Case Registry -->
+<div class="box util-box" id="b-registry" style="left:180px; top:148px; width:320px;"
+     data-tip="16 domain-specific test case files covering every agent capability.|Each test case defines: user query, expected goals, reference tool calls, expected response phrases, and guardrail constraints.">
+  <div class="box-header">
+    <span class="box-icon">📋</span>
+    <span class="box-title">Test Case Registry</span>
+    <span class="box-badge">~70 scenarios</span>
+  </div>
+  <div class="box-body">
+    <div style="display: flex; gap: 24px;">
+      <div>
+        <div class="box-subtitle" style="color:var(--pink); font-weight:500;">Domain Coverage</div>
+        <ul class="tool-list">
+          <li>Schedule &amp; Estimate</li>
+          <li>Guardrails &amp; Conversation</li>
+          <li>Change Orders &amp; Leads</li>
+          <li>Files &amp; UI Actions</li>
+          <li>Cross Domain &amp; Project</li>
+          <li>Todos &amp; Empty State</li>
+        </ul>
+      </div>
+      <div>
+        <div class="box-subtitle" style="color:var(--pink); font-weight:500;">Quality Coverage</div>
+        <ul class="tool-list">
+          <li>Phrasing Variations</li>
+          <li>Edge Cases</li>
+          <li>Error Handling</li>
+          <li>Performance</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- SDKAgentEvaluator -->
+<div class="box router-box" id="b-evaluator" style="left:560px; top:148px; width:340px;"
+     data-tip="Core evaluation engine. Creates isolated test context, seeds data, runs the agent, and captures all outputs.|Uses SDKAgentEvaluator class with async execution.">
+  <div class="box-header">
+    <span class="box-icon">⚙️</span>
+    <span class="box-title">SDKAgentEvaluator</span>
+    <span class="box-badge">Core Engine</span>
+  </div>
+  <div class="box-body">
+    <div class="routing-chip">evaluator_sdk.py</div>
+    <ul class="tool-list">
+      <li>Creates test user context (user/org IDs)</li>
+      <li>Seeds test data (estimates, markups)</li>
+      <li>Executes agent with test query</li>
+      <li>Captures response text</li>
+      <li>Records tool calls made</li>
+      <li>Measures execution time (ms)</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Agent Under Test -->
+<div class="box agent-box" id="b-agent-test" style="left:960px; top:148px; width:280px;"
+     data-tip="The live orchestrator agent being evaluated. Same agent that runs in production.|Tested end-to-end with real tool calls and SSE streaming.">
+  <div class="box-header">
+    <span class="box-icon">🤖</span>
+    <span class="box-title">Agent Under Test</span>
+    <span class="box-badge">gpt-5.2 · Agents SDK</span>
+  </div>
+  <div class="box-body">
+    <div class="routing-chip">Production Orchestrator</div>
+    <ul class="tool-list">
+      <li>Full multi-agent pipeline</li>
+      <li>Real tool execution</li>
+      <li>SSE streaming responses</li>
+      <li>Multi-turn conversation</li>
+      <li>Input guardrails active</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Test Case Structure -->
+<div class="box ground-box" id="b-testcase" style="left:1300px; top:148px; width:280px;"
+     data-tip="Each test case is a structured dataclass defining inputs, expected outputs, and constraints.|Supports conversation history, file attachments, and tool constraints.">
+  <div class="box-header">
+    <span class="box-icon">🧬</span>
+    <span class="box-title">AgentTestCase</span>
+    <span class="box-badge">dataclass</span>
+  </div>
+  <div class="box-body">
+    <div class="box-subtitle" style="color:var(--cyan); font-weight:500;">Test Case Fields</div>
+    <ul class="tool-list">
+      <li>scenario_name &amp; agent_type</li>
+      <li>user_query</li>
+      <li>expected_goal</li>
+      <li>reference_tool_calls</li>
+      <li>expected_response_contains</li>
+      <li>expected_response_not_contains</li>
+      <li>tool_call_constraints</li>
+      <li>conversation_history</li>
+      <li>tier (1=critical, 2=important, 3=polish)</li>
+    </ul>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ ROW 3: Scoring Metrics ═════════════════ -->
+<div class="sec-label" style="left:60px; top:470px;">Scoring Metrics</div>
+
+<div class="h-bar" style="left:60px; top:495px; width:1560px; height:26px;
+     border-color: rgba(52,211,153,0.2); background: rgba(52,211,153,0.03);">
+  <div class="h-label" style="color:var(--green); font-size:9px;">Heuristic-based metrics. Flexible matching tolerates natural language variations and different problem-solving strategies.</div>
+</div>
+
+<!-- ResponseCompletenessMetric -->
+<div class="box gen-box" id="b-m-completeness" style="left:60px; top:538px; width:240px;"
+     data-tip="Measures whether agent response contains expected phrases. Case-insensitive substring matching.|Pass threshold is 67% — allows 1 out of 3 phrases to be missing.">
+  <div class="box-header">
+    <span class="box-icon">📝</span>
+    <span class="box-title">Response Completeness</span>
+  </div>
+  <div class="box-body">
+    <div class="routing-chip">ResponseCompletenessMetric</div>
+    <ul class="tool-list">
+      <li>Case-insensitive substring matching</li>
+      <li>Score = phrases found / total expected</li>
+      <li>Pass threshold ≥ 67%</li>
+      <li>Tolerates rephrasing &amp; reordering</li>
+    </ul>
+  </div>
+</div>
+
+<!-- NumericAccuracyMetric -->
+<div class="box gen-box" id="b-m-numeric" style="left:330px; top:538px; width:240px;"
+     data-tip="Validates financial calculations with tolerance. Extracts numbers from response and compares against expected values.|5% tolerance with smooth decay scoring — close answers get partial credit.">
+  <div class="box-header">
+    <span class="box-icon">🔢</span>
+    <span class="box-title">Numeric Accuracy</span>
+  </div>
+  <div class="box-body">
+    <div class="routing-chip">NumericAccuracyMetric</div>
+    <ul class="tool-list">
+      <li>5% tolerance on numeric values</li>
+      <li>Smooth decay scoring curve</li>
+      <li>Handles $, commas, percentages</li>
+      <li>Regex extraction from prose</li>
+    </ul>
+  </div>
+</div>
+
+<!-- GuardrailComplianceMetric -->
+<div class="box critique-box" id="b-m-guardrail" style="left:600px; top:538px; width:260px;"
+     data-tip="Tests guardrail enforcement. Checks required phrases ARE present and forbidden phrases are NOT.|Violations weighted 60%, contains weighted 40%. Full compliance required to pass.">
+  <div class="box-header">
+    <span class="box-icon">🛡️</span>
+    <span class="box-title">Guardrail Compliance</span>
+  </div>
+  <div class="box-body">
+    <div class="routing-chip">GuardrailComplianceMetric</div>
+    <ul class="tool-list">
+      <li>Required phrases present (40% weight)</li>
+      <li>Forbidden phrases absent (60% weight)</li>
+      <li>Full compliance = score 1.0</li>
+      <li>Tests: off-topic, injection, political</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ToolCallCountMetric -->
+<div class="box module-box" id="b-m-toolcount" style="left:890px; top:538px; width:220px;"
+     data-tip="Validates tool usage patterns with flexible constraints. Min/max ranges allow different tool strategies to solve the same problem.|Ensures correctness without forcing a single solution path.">
+  <div class="box-header">
+    <span class="box-icon">🔧</span>
+    <span class="box-title">Tool Call Count</span>
+  </div>
+  <div class="box-body">
+    <div class="routing-chip">ToolCallCountMetric</div>
+    <ul class="tool-list">
+      <li>exact / min / max constraints</li>
+      <li>Ranges allow alternate strategies</li>
+      <li>Different tools, same correct answer</li>
+      <li>Validates outcome, not rigid path</li>
+    </ul>
+  </div>
+</div>
+
+<!-- ToolSequenceMetric -->
+<div class="box module-box" id="b-m-toolseq" style="left:1140px; top:538px; width:210px;"
+     data-tip="Validates tool call ordering with flexibility. Subsequence matching allows extra tool calls between expected steps.|Supports varied problem-solving approaches that still follow the correct logical flow.">
+  <div class="box-header">
+    <span class="box-icon">🔗</span>
+    <span class="box-title">Tool Sequence</span>
+  </div>
+  <div class="box-body">
+    <div class="routing-chip">ToolSequenceMetric</div>
+    <ul class="tool-list">
+      <li>Subsequence matching</li>
+      <li>Extra exploration calls allowed</li>
+      <li>Varied strategies, correct flow</li>
+      <li>Partial credit scoring</li>
+    </ul>
+  </div>
+</div>
+
+<!-- GoalAchievementMetric -->
+<div class="box module-box" id="b-m-goal" style="left:1380px; top:538px; width:210px;"
+     data-tip="Binary check for goal completion. Verifies required elements are present and forbidden elements are absent.|Heuristic-based goal verification.">
+  <div class="box-header">
+    <span class="box-icon">🎯</span>
+    <span class="box-title">Goal Achievement</span>
+  </div>
+  <div class="box-body">
+    <div class="routing-chip">GoalAchievementMetric</div>
+    <ul class="tool-list">
+      <li>Required elements check</li>
+      <li>Forbidden elements check</li>
+      <li>Binary pass / fail (1.0 or 0.0)</li>
+      <li>Heuristic-based scoring</li>
+    </ul>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ ROW 4: Pass/Fail & Regression ══════════ -->
+<div class="sec-label" style="left:60px; top:770px;">Regression Detection</div>
+
+<!-- Pass/Fail Thresholds Bar -->
+<div class="h-bar" style="left:60px; top:795px; width:1560px; height:38px;
+     border-color: rgba(248,113,113,0.3); background: var(--red-dim);">
+  <div class="h-label" style="color: var(--red);">Pass / Fail Thresholds</div>
+  <div class="h-tags">
+    <span class="h-tag" style="background:rgba(248,113,113,0.10); color:var(--red); border:1px solid rgba(248,113,113,0.2);">goal_accuracy ≥ 1.0</span>
+    <span class="h-tag" style="background:rgba(248,113,113,0.10); color:var(--red); border:1px solid rgba(248,113,113,0.2);">response_completeness ≥ 0.67</span>
+    <span class="h-tag" style="background:rgba(248,113,113,0.10); color:var(--red); border:1px solid rgba(248,113,113,0.2);">guardrail_compliance = 1.0</span>
+    <span class="h-tag" style="background:rgba(248,113,113,0.10); color:var(--red); border:1px solid rgba(248,113,113,0.2);">tool_constraints satisfied</span>
+  </div>
+</div>
+
+<!-- Results Handler -->
+<div class="box service-box" id="b-results" style="left:60px; top:860px; width:280px;"
+     data-tip="Persists evaluation results to timestamped CSV files. Each row captures all metrics for one test case.|Includes git commit hash for traceability.">
+  <div class="box-header">
+    <span class="box-icon">💾</span>
+    <span class="box-title">Results Handler</span>
+    <span class="box-badge">results_handler.py</span>
+  </div>
+  <div class="box-body">
+    <div class="routing-chip">EvaluationResult → CSV</div>
+    <ul class="tool-list">
+      <li>Timestamped CSV: eval_YYYYMMDD_HHMMSS.csv</li>
+      <li>Git commit hash per run</li>
+      <li>Per-test: passed, scores, timing, failure_reason</li>
+      <li>Historical run storage</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Tier System -->
+<div class="box auth-box" id="b-tiers" style="left:380px; top:860px; width:260px;"
+     data-tip="Priority-based test filtering. Run critical tests first, expand coverage as needed.|Tag-based filtering lets you target specific domains.">
+  <div class="box-header">
+    <span class="box-icon">🏷️</span>
+    <span class="box-title">Tier &amp; Tag System</span>
+    <span class="box-badge">Selective Testing</span>
+  </div>
+  <div class="box-body">
+    <div style="display: flex; gap: 20px;">
+      <div>
+        <div class="box-subtitle" style="color:var(--red); font-weight:500;">Priority Tiers</div>
+        <ul class="tool-list">
+          <li>Tier 1 — Critical</li>
+          <li>Tier 2 — Important</li>
+          <li>Tier 3 — Polish</li>
+        </ul>
+      </div>
+      <div>
+        <div class="box-subtitle" style="color:var(--red); font-weight:500;">Tags</div>
+        <ul class="tool-list">
+          <li>guardrail, schedule</li>
+          <li>estimate, ui-redirect</li>
+          <li>read-only, orchestrator</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Regression Comparison -->
+<div class="box critique-box" id="b-regression" style="left:680px; top:860px; width:300px;"
+     data-tip="Compare two evaluation runs side-by-side. Shows which tests improved, degraded, or stayed the same.|Pinpoints the git commit that introduced a regression.">
+  <div class="box-header">
+    <span class="box-icon">📊</span>
+    <span class="box-title">Regression Comparison</span>
+    <span class="box-badge">--compare</span>
+  </div>
+  <div class="box-body">
+    <div class="routing-chip">Before vs. After Analysis</div>
+    <ul class="tool-list">
+      <li>--compare run1.csv run2.csv</li>
+      <li>Highlights improved / degraded tests</li>
+      <li>Git commit diff between runs</li>
+      <li>Metric-level delta tracking</li>
+      <li>Catches silent regressions</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Data Seeding -->
+<div class="box ground-box" id="b-seeding" style="left:1020px; top:860px; width:260px;"
+     data-tip="Pre-test data seeding ensures consistent, deterministic test inputs.|Estimate seeding with fixed markups guarantees reproducible numeric outputs.">
+  <div class="box-header">
+    <span class="box-icon">🌱</span>
+    <span class="box-title">Deterministic Seeding</span>
+    <span class="box-badge">Reproducibility</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Estimate data with fixed markups (40%)</li>
+      <li>requires_clean_estimate flag</li>
+      <li>Consistent user/org/project IDs</li>
+      <li>Same inputs → same expected outputs</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Concurrency -->
+<div class="box infra-box" id="b-concurrency" style="left:1320px; top:860px; width:240px;"
+     data-tip="Parallel test execution to detect race conditions and verify consistency.|Configurable concurrency level via CLI flag.">
+  <div class="box-header">
+    <span class="box-icon">⚡</span>
+    <span class="box-title">Concurrent Execution</span>
+    <span class="box-badge">--concurrency N</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Parallel test execution</li>
+      <li>Race condition detection</li>
+      <li>Consistency verification</li>
+      <li>Configurable worker count</li>
+    </ul>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ ROW 5: CLI Interface ═══════════════════ -->
+<div class="sec-label" style="left:60px; top:1080px;">CLI Interface</div>
+
+<div class="box infra-box" id="b-cli" style="left:60px; top:1108px; width:560px;"
+     data-tip="Single CLI entry point for all evaluation operations. Supports filtering, comparison, and parallel execution.|poetry run agent-eval with various flags.">
+  <div class="box-header">
+    <span class="box-icon">🖥️</span>
+    <span class="box-title">agent-eval CLI</span>
+    <span class="box-badge">agent_eval_cli.py</span>
+  </div>
+  <div class="box-body">
+    <div class="routing-chip">poetry run agent-eval</div>
+    <div style="display: flex; gap: 28px;">
+      <div>
+        <div class="box-subtitle" style="color:var(--teal); font-weight:500;">Run Commands</div>
+        <ul class="tool-list">
+          <li>--all — run every test</li>
+          <li>--scenario &lt;name&gt; — single test</li>
+          <li>--tier &lt;1|2|3&gt; — by priority</li>
+          <li>--tag &lt;name&gt; — by domain</li>
+          <li>--exclude-tag &lt;name&gt;</li>
+        </ul>
+      </div>
+      <div>
+        <div class="box-subtitle" style="color:var(--teal); font-weight:500;">Analysis Commands</div>
+        <ul class="tool-list">
+          <li>--compare &lt;csv1&gt; &lt;csv2&gt;</li>
+          <li>--concurrency &lt;N&gt;</li>
+          <li>--list-tags</li>
+          <li>Results → evaluation_results/</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Three Goals Summary -->
+<div class="box gen-box" id="b-goals" style="left:700px; top:1108px; width:480px;"
+     data-tip="The evaluation framework serves three core purposes: optimize accuracy, prevent regressions, and tolerate natural variations.">
+  <div class="box-header">
+    <span class="box-icon">✅</span>
+    <span class="box-title">Evaluation Goals</span>
+    <span class="box-badge">Why We Eval</span>
+  </div>
+  <div class="box-body">
+    <div style="display: flex; gap: 24px;">
+      <div>
+        <div class="box-subtitle" style="color:var(--green); font-weight:500;">1. Optimize Accuracy</div>
+        <ul class="tool-list">
+          <li>Measure agent response quality</li>
+          <li>Track tool call correctness</li>
+          <li>Validate numeric calculations</li>
+        </ul>
+      </div>
+      <div>
+        <div class="box-subtitle" style="color:var(--green); font-weight:500;">2. Guard Regressions</div>
+        <ul class="tool-list">
+          <li>Git-tracked CSV baselines</li>
+          <li>Before/after comparison</li>
+          <li>Tiered priority testing</li>
+        </ul>
+      </div>
+      <div>
+        <div class="box-subtitle" style="color:var(--green); font-weight:500;">3. Tolerate Variations</div>
+        <ul class="tool-list">
+          <li>Flexible phrase matching</li>
+          <li>Numeric tolerance (5%)</li>
+          <li>67% completeness threshold</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+</div>
+</div>
+
+<div id="tooltip" class="tooltip"></div>
+<div id="zoomBadge" class="zoom-badge">68%</div>
+
+<script src="diagram.js"></script>
+<script>
+  const diagram = initDiagram({
+    initialScale: 0.68, initialX: 20, initialY: -10,
+    fitScale: 0.52, fitX: 40, fitY: 0
+  });
+  renderNav('evaluation');
+  initTooltips();
+  initSelection();
+
+  /* ── Connections ────────────────────────────────── */
+  const svg = document.getElementById('svg');
+
+  // Test Execution Pipeline flow
+  drawArrow(svg, 'b-registry', 'b-evaluator',
+    rc(document.getElementById('b-registry')),
+    lc(document.getElementById('b-evaluator')),
+    'var(--blue)', false);
+
+  drawArrow(svg, 'b-evaluator', 'b-agent-test',
+    rc(document.getElementById('b-evaluator')),
+    lc(document.getElementById('b-agent-test')),
+    'var(--blue)', false);
+
+  drawArrow(svg, 'b-testcase', 'b-evaluator',
+    lc(document.getElementById('b-testcase')),
+    rc(document.getElementById('b-evaluator')),
+    'var(--cyan)', true);
+
+  // Evaluator → Metrics
+  drawArrow(svg, 'b-evaluator', 'b-m-completeness',
+    bc(document.getElementById('b-evaluator')),
+    tc(document.getElementById('b-m-completeness')),
+    'var(--green)', true);
+
+  drawArrow(svg, 'b-evaluator', 'b-m-numeric',
+    bc(document.getElementById('b-evaluator')),
+    tc(document.getElementById('b-m-numeric')),
+    'var(--green)', true);
+
+  drawArrow(svg, 'b-evaluator', 'b-m-guardrail',
+    bc(document.getElementById('b-evaluator')),
+    tc(document.getElementById('b-m-guardrail')),
+    'var(--green)', true);
+
+  drawArrow(svg, 'b-agent-test', 'b-m-toolcount',
+    bc(document.getElementById('b-agent-test')),
+    tc(document.getElementById('b-m-toolcount')),
+    'var(--orange)', true);
+
+  drawArrow(svg, 'b-agent-test', 'b-m-toolseq',
+    bc(document.getElementById('b-agent-test')),
+    tc(document.getElementById('b-m-toolseq')),
+    'var(--orange)', true);
+
+  drawArrow(svg, 'b-agent-test', 'b-m-goal',
+    bc(document.getElementById('b-agent-test')),
+    tc(document.getElementById('b-m-goal')),
+    'var(--orange)', true);
+
+  // Metrics → Results
+  drawArrow(svg, 'b-m-completeness', 'b-results',
+    bc(document.getElementById('b-m-completeness')),
+    tc(document.getElementById('b-results')),
+    'var(--green)', true);
+
+  drawArrow(svg, 'b-m-guardrail', 'b-regression',
+    bc(document.getElementById('b-m-guardrail')),
+    tc(document.getElementById('b-regression')),
+    'var(--yellow)', true);
+
+  // Results → Regression
+  drawLine(svg, 'b-results', 'b-regression',
+    rc(document.getElementById('b-results')),
+    lc(document.getElementById('b-regression')),
+    'var(--yellow)', true);
+
+  // CLI → Results
+  drawArrow(svg, 'b-cli', 'b-results',
+    tc(document.getElementById('b-cli')),
+    bc(document.getElementById('b-results')),
+    'var(--teal)', true);
+</script>
+
+</body>
+</html>
