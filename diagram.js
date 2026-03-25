@@ -13,6 +13,7 @@ function renderNav(activeTabId) {
     { id: 'infrastructure', label: 'Infrastructure', href: 'infrastructure.html' },
     { id: 'ai-architecture', label: 'AI Architecture', href: 'ai-architecture.html' },
     { id: 'evaluation', label: 'Evaluation', href: 'evaluation.html' },
+    { id: 'self-learning', label: 'Self-Learning', href: 'self-learning.html' },
   ];
   const nav = document.getElementById('navTabs');
   if (!nav) return;

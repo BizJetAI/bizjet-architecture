@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BizJet Self-Learning</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <h1>BizJet</h1>
+    <span class="sep">/</span>
+    <span class="sub">Architecture</span>
+    <div class="controls">
+      <button onclick="diagram.resetView()">Reset</button>
+      <button onclick="diagram.fitAll()">Fit</button>
+    </div>
+  </div>
+  <div class="nav-tabs" id="navTabs"></div>
+</div>
+
+<div class="viewport" id="viewport">
+<div class="canvas" id="canvas">
+<svg class="lines-layer" id="svg"></svg>
+
+
+<!-- ═══════════════════════════════ ROW 1: Overview ════════════════════════ -->
+<div class="h-bar" style="left:60px; top:60px; width:1700px; height:38px;
+     border-color: rgba(168,85,247,0.3); background: var(--purple-dim);">
+  <div class="h-label" style="color: var(--purple);">Self-Learning Architecture</div>
+  <div class="h-tags">
+    <span class="h-tag" style="background:rgba(168,85,247,0.10); color:var(--purple); border:1px solid rgba(168,85,247,0.2);">Intent-Semantic Data</span>
+    <span class="h-tag" style="background:rgba(168,85,247,0.10); color:var(--purple); border:1px solid rgba(168,85,247,0.2);">Confidence-Weighted Facts</span>
+    <span class="h-tag" style="background:rgba(168,85,247,0.10); color:var(--purple); border:1px solid rgba(168,85,247,0.2);">Company Context</span>
+    <span class="h-tag" style="background:rgba(168,85,247,0.10); color:var(--purple); border:1px solid rgba(168,85,247,0.2);">Continuous Improvement</span>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ ROW 2: AniDB Core ═════════════════════ -->
+<div class="sec-label" style="left:60px; top:120px;">AniDB — Agent-Native Intelligent Database</div>
+
+<!-- Semantic Engine -->
+<div class="box router-box" id="b-semantic" style="left:180px; top:148px; width:320px;"
+     data-tip="Core query engine. Parses natural-language intents, plans queries across all stores, and bundles results into confidence-weighted context.|Uses LLM for intent parsing and context narrative generation.">
+  <div class="box-header">
+    <span class="box-icon">🧠</span>
+    <span class="box-title">Semantic Engine</span>
+    <span class="box-badge">Rust · :8001</span>
+  </div>
+  <div class="box-body">
+    <div class="routing-chip">Intent → Context Bundle</div>
+    <ul class="tool-list">
+      <li>Intent parser (natural language goals)</li>
+      <li>Ontology-aware query planner</li>
+      <li>Parallel execution across stores</li>
+      <li>Context bundler with causal narrative</li>
+      <li>Confidence scoring &amp; provenance</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Event Log -->
+<div class="box db-box" id="b-eventlog" style="left:560px; top:148px; width:260px;"
+     data-tip="Append-only immutable event history. Every business action is recorded as a typed event in per-entity streams.|Source of truth for all derived data.">
+  <div class="box-header">
+    <span class="box-icon">📜</span>
+    <span class="box-title">Event Log</span>
+    <span class="box-badge">EventStoreDB</span>
+  </div>
+  <div class="box-body">
+    <div class="routing-chip">Append-Only Event Streams</div>
+    <ul class="tool-list">
+      <li>ProjectCreated</li>
+      <li>EstimateCreated</li>
+      <li>MaterialPurchased</li>
+      <li>ChangeOrderCreated</li>
+      <li>LaborRecorded</li>
+      <li>ProgressReported</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Knowledge Graph -->
+<div class="box db-box" id="b-graph" style="left:880px; top:148px; width:240px;"
+     data-tip="Entity relationship graph with causal beliefs. Models how business entities relate and how events influence outcomes.|Powers inference chains for decision support.">
+  <div class="box-header">
+    <span class="box-icon">🕸️</span>
+    <span class="box-title">Knowledge Graph</span>
+    <span class="box-badge">Neo4j</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Entity relationships</li>
+      <li>Causal belief networks</li>
+      <li>Inference chains</li>
+      <li>Project → Estimate → Trade links</li>
+      <li>Client → Project history</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Confidence Store -->
+<div class="box db-box" id="b-confidence" style="left:1180px; top:148px; width:260px;"
+     data-tip="Pre-computed derived facts with confidence scores and provenance metadata. Facts are indexed by decision class for fast retrieval.|Eliminates need for agents to reconstruct business logic from raw data.">
+  <div class="box-header">
+    <span class="box-icon">📊</span>
+    <span class="box-title">Confidence Store</span>
+    <span class="box-badge">PostgreSQL</span>
+  </div>
+  <div class="box-body">
+    <div class="routing-chip">Pre-Computed Facts</div>
+    <ul class="tool-list">
+      <li>Confidence scores (0.0–1.0)</li>
+      <li>Source provenance tracking</li>
+      <li>Decision class indexing</li>
+      <li>Cost benchmarks by trade</li>
+      <li>Overrun risk scores</li>
+      <li>Portfolio bid analysis</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Ontology Service -->
+<div class="box ground-box" id="b-ontology" style="left:1500px; top:148px; width:260px;"
+     data-tip="Domain model definitions. Construction archetype with 11 entities mapped to the REA (Resources-Events-Agents) universal model.|Causal beliefs encode domain expertise with strength scores.">
+  <div class="box-header">
+    <span class="box-icon">🏗️</span>
+    <span class="box-title">Ontology Service</span>
+    <span class="box-badge">Rust · :8002</span>
+  </div>
+  <div class="box-body">
+    <div style="display: flex; gap: 18px;">
+      <div>
+        <div class="box-subtitle" style="color:var(--cyan); font-weight:500;">Construction</div>
+        <ul class="tool-list">
+          <li>11 entity types</li>
+          <li>5 decision classes</li>
+          <li>REA model</li>
+        </ul>
+      </div>
+      <div>
+        <div class="box-subtitle" style="color:var(--cyan); font-weight:500;">Causal Beliefs</div>
+        <ul class="tool-list">
+          <li>Strength scores</li>
+          <li>Cost → estimate</li>
+          <li>Labor → pricing</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ ROW 3: Context Bundles ════════════════ -->
+<div class="sec-label" style="left:60px; top:460px;">Context Bundles</div>
+
+<div class="h-bar" style="left:60px; top:485px; width:1700px; height:30px;
+     border-color: rgba(34,211,238,0.25); background: rgba(34,211,238,0.04);">
+  <div class="h-label" style="color:var(--cyan); font-size:9px;">Intent Query → Confidence-Weighted Facts. Agents declare goals, AniDB returns contextualized data bundles.</div>
+  <div class="h-tags">
+    <span class="h-tag" style="background:rgba(34,211,238,0.08); color:var(--cyan); border:1px solid rgba(34,211,238,0.2);">Similar Past Projects</span>
+    <span class="h-tag" style="background:rgba(34,211,238,0.08); color:var(--cyan); border:1px solid rgba(34,211,238,0.2);">Cost Benchmarks by Trade</span>
+    <span class="h-tag" style="background:rgba(34,211,238,0.08); color:var(--cyan); border:1px solid rgba(34,211,238,0.2);">Historical Variance</span>
+    <span class="h-tag" style="background:rgba(34,211,238,0.08); color:var(--cyan); border:1px solid rgba(34,211,238,0.2);">Causal Reasoning</span>
+  </div>
+</div>
+
+<!-- Company Context -->
+<div class="box service-box" id="b-company-ctx" style="left:180px; top:532px; width:300px;"
+     data-tip="Organization-level learned patterns. Aggregated from all projects across the company.|Includes optimal markup by project type, vendor pricing trends, and portfolio-level analytics.">
+  <div class="box-header">
+    <span class="box-icon">🏢</span>
+    <span class="box-title">Company Context</span>
+    <span class="box-badge">Org-Level</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Org-level pricing patterns</li>
+      <li>Bid win/loss history &amp; optimal markup</li>
+      <li>Vendor &amp; material cost trends</li>
+      <li>Trade-specific labor benchmarks</li>
+      <li>Portfolio analysis across projects</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Project Context -->
+<div class="box service-box" id="b-project-ctx" style="left:540px; top:532px; width:300px;"
+     data-tip="Project-specific context derived from similar past work. Includes scope complexity signals, risk scores, and schedule patterns.|Enriches AI generation with lessons learned from comparable projects.">
+  <div class="box-header">
+    <span class="box-icon">📋</span>
+    <span class="box-title">Project Context</span>
+    <span class="box-badge">Project-Level</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Comparable past projects</li>
+      <li>Scope complexity signals</li>
+      <li>Cost overrun risk scores</li>
+      <li>Schedule adherence patterns</li>
+      <li>Change order frequency by type</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Causal Beliefs Examples -->
+<div class="box critique-box" id="b-causal" style="left:900px; top:532px; width:340px;"
+     data-tip="Domain expertise encoded as causal relationships with strength scores. These beliefs drive how AniDB interprets events and generates predictions.">
+  <div class="box-header">
+    <span class="box-icon">🔗</span>
+    <span class="box-title">Causal Beliefs</span>
+    <span class="box-badge">Domain Expertise</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>change_orders → estimation_gaps (0.7)</li>
+      <li>actual_material_costs → update_estimates (0.8)</li>
+      <li>historical_labor → predict_future_costs (0.75)</li>
+      <li>bid_history → calibrate_pricing (0.65)</li>
+    </ul>
+  </div>
+</div>
+
+<!-- BizJet Events Ingestion -->
+<div class="box infra-box" id="b-events-in" style="left:1320px; top:532px; width:260px;"
+     data-tip="Business events flow from BizJet into AniDB's event log. Every project action becomes a learning signal.|Events are typed and validated against the ontology before storage.">
+  <div class="box-header">
+    <span class="box-icon">📥</span>
+    <span class="box-title">BizJet Event Ingestion</span>
+    <span class="box-badge">POST /v1/events</span>
+  </div>
+  <div class="box-body">
+    <div class="routing-chip">Business Actions → Event Streams</div>
+    <ul class="tool-list">
+      <li>Project lifecycle events</li>
+      <li>Estimate creation &amp; updates</li>
+      <li>Material purchases (actual costs)</li>
+      <li>Labor records &amp; progress reports</li>
+    </ul>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ ROW 4: AI Workflows ═══════════════════ -->
+<div class="sec-label" style="left:60px; top:760px;">AI Workflows — Enhanced with Learned Context</div>
+
+<!-- Create Estimate with AI -->
+<div class="box gen-box" id="b-est-gen" style="left:180px; top:790px; width:300px;"
+     data-tip="Estimate generation enriched with AniDB context. Receives similar project data, cost benchmarks, and org price table to generate more accurate estimates.|Generate → Critique loop with project-type templates.">
+  <div class="box-header">
+    <span class="box-icon">📊</span>
+    <span class="box-title">Create Estimate with AI</span>
+    <span class="box-badge">gpt-5.2</span>
+  </div>
+  <div class="box-body">
+    <div class="routing-chip">EstimateGenerationService</div>
+    <ul class="tool-list">
+      <li>AniDB context: similar projects + benchmarks</li>
+      <li>Org price table (learned pricing)</li>
+      <li>Project-type templates</li>
+      <li>Generate → Critique loop (≥ 7/10)</li>
+      <li>Cost category/type validation</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Create Schedule with AI -->
+<div class="box gen-box" id="b-sched-gen" style="left:540px; top:790px; width:280px;"
+     data-tip="Schedule generation informed by historical project timelines. AniDB provides schedule adherence patterns and delay risk signals from comparable projects.">
+  <div class="box-header">
+    <span class="box-icon">📅</span>
+    <span class="box-title">Create Schedule with AI</span>
+    <span class="box-badge">gpt-5.2</span>
+  </div>
+  <div class="box-body">
+    <div class="routing-chip">ScheduleGenerationService</div>
+    <ul class="tool-list">
+      <li>AniDB context: schedule patterns</li>
+      <li>Historical task durations</li>
+      <li>Dependency sequencing</li>
+      <li>Delay risk signals</li>
+      <li>Milestone planning</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Ask AI -->
+<div class="box agent-box" id="b-ask-ai" style="left:880px; top:790px; width:280px;"
+     data-tip="Orchestrator agent enriched with company and project context from AniDB. Historical patterns enable better answers about costs, timelines, and project comparisons.">
+  <div class="box-header">
+    <span class="box-icon">🤖</span>
+    <span class="box-title">Ask AI</span>
+    <span class="box-badge">gpt-5.2 · Agents SDK</span>
+  </div>
+  <div class="box-body">
+    <div class="routing-chip">Orchestrator Agent</div>
+    <ul class="tool-list">
+      <li>Company context from AniDB</li>
+      <li>Project comparisons &amp; benchmarks</li>
+      <li>Cost trend analysis</li>
+      <li>Risk-aware recommendations</li>
+      <li>Historical pattern matching</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Other AI Workflows -->
+<div class="box module-box" id="b-other-ai" style="left:1220px; top:790px; width:260px;"
+     data-tip="All AI generation workflows benefit from AniDB context. Change orders, lead intake, and description rewrite all receive relevant historical data.">
+  <div class="box-header">
+    <span class="box-icon">⚡</span>
+    <span class="box-title">Other AI Workflows</span>
+    <span class="box-badge">Context-Enhanced</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Change Order Generation</li>
+      <li>Lead Intake Processing</li>
+      <li>Description Rewrite</li>
+      <li>All enhanced with learned context</li>
+    </ul>
+  </div>
+</div>
+
+
+<!-- ═══════════════════════════════ ROW 5: Learn from... ═══════════════════ -->
+<div class="sec-label" style="left:60px; top:1010px;">Learn from...</div>
+
+<div class="h-bar" style="left:60px; top:1035px; width:1700px; height:38px;
+     border-color: rgba(52,211,153,0.3); background: var(--green-dim);">
+  <div class="h-label" style="color: var(--green);">Continuous Learning Pipelines</div>
+  <div class="h-tags">
+    <span class="h-tag" style="background:rgba(52,211,153,0.10); color:var(--green); border:1px solid rgba(52,211,153,0.2);">Org-Level</span>
+    <span class="h-tag" style="background:rgba(52,211,153,0.10); color:var(--green); border:1px solid rgba(52,211,153,0.2);">AI-Analyzed</span>
+    <span class="h-tag" style="background:rgba(52,211,153,0.10); color:var(--green); border:1px solid rgba(52,211,153,0.2);">Feeds Back into AI Workflows</span>
+    <span class="h-tag" style="background:rgba(52,211,153,0.10); color:var(--green); border:1px solid rgba(52,211,153,0.2);">Auto-Save</span>
+  </div>
+</div>
+
+<!-- Learn from Estimates -->
+<div class="box gen-box" id="b-learn" style="left:180px; top:1095px; width:340px;"
+     data-tip="AI analyzes existing project estimates to extract standardized pricing. Multi-step pipeline with generation, critique, and validation.|Converts company-specific pricing into reusable org price table entries.">
+  <div class="box-header">
+    <span class="box-icon">💰</span>
+    <span class="box-title">Learn from Estimates</span>
+    <span class="box-badge">price_table_learning_service.py</span>
+  </div>
+  <div class="box-body">
+    <div class="routing-chip">POST /org/price-table/learn</div>
+    <ul class="tool-list">
+      <li>Analyzes existing project estimates</li>
+      <li>Extracts pricing patterns by trade</li>
+      <li>Generate → Critique loop (≥ 7/10)</li>
+      <li>LS resolution (lump sum → scalable units)</li>
+      <li>Auto-saves to Org Price Table</li>
+      <li>SSE streaming progress</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Learn from Schedules -->
+<div class="box gen-box" id="b-learn-sched" style="left:580px; top:1095px; width:340px;"
+     data-tip="AI analyzes actual project schedules to learn realistic task durations and sequencing patterns. Compares planned vs. actual dates to calibrate future schedule generation.">
+  <div class="box-header">
+    <span class="box-icon">📅</span>
+    <span class="box-title">Learn from Schedules</span>
+    <span class="box-badge">Schedule Intelligence</span>
+  </div>
+  <div class="box-body">
+    <div class="routing-chip">Planned vs. Actual Analysis</div>
+    <ul class="tool-list">
+      <li>Analyzes actual completion dates</li>
+      <li>Planned vs. actual duration variance</li>
+      <li>Task dependency patterns</li>
+      <li>Delay causes &amp; frequency by trade</li>
+      <li>Seasonal &amp; weather impact signals</li>
+      <li>Calibrates future schedule generation</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Learn from Vendors -->
+<div class="box gen-box" id="b-learn-vendor" style="left:980px; top:1095px; width:340px;"
+     data-tip="AI evaluates vendor performance across projects to identify preferred vendors. Scores based on pricing competitiveness and execution accuracy (on-time, on-budget).">
+  <div class="box-header">
+    <span class="box-icon">🏪</span>
+    <span class="box-title">Learn from Vendors</span>
+    <span class="box-badge">Vendor Intelligence</span>
+  </div>
+  <div class="box-body">
+    <div class="routing-chip">Price + Execution Scoring</div>
+    <ul class="tool-list">
+      <li>Vendor pricing competitiveness</li>
+      <li>On-time delivery accuracy</li>
+      <li>Budget adherence per vendor</li>
+      <li>Quality &amp; rework frequency</li>
+      <li>Favored vendor recommendations</li>
+      <li>Trade-specific vendor rankings</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Org Price Table (output of Learn from Estimates) -->
+<div class="box service-box" id="b-price-table" style="left:180px; top:1380px; width:340px;"
+     data-tip="Company-level learned pricing stored as reusable price entries. Feeds directly into estimate generation as context override.|Also accessible to Ask AI via get_org_price_table tool.">
+  <div class="box-header">
+    <span class="box-icon">💲</span>
+    <span class="box-title">Org Price Table</span>
+    <span class="box-badge">org_price_entries</span>
+  </div>
+  <div class="box-body">
+    <div class="routing-chip">Company-Level Learned Pricing</div>
+    <ul class="tool-list">
+      <li>Standardized price entries per trade</li>
+      <li>Unit costs, quantities, markup</li>
+      <li>Context override for estimate generation</li>
+      <li>Accessible via Ask AI (get_org_price_table)</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Schedule Benchmarks (output of Learn from Schedules) -->
+<div class="box service-box" id="b-sched-bench" style="left:580px; top:1380px; width:340px;"
+     data-tip="Learned task duration benchmarks and sequencing patterns. Feeds into schedule generation to produce more realistic timelines.">
+  <div class="box-header">
+    <span class="box-icon">⏱️</span>
+    <span class="box-title">Schedule Benchmarks</span>
+    <span class="box-badge">Learned Durations</span>
+  </div>
+  <div class="box-body">
+    <div class="routing-chip">Realistic Timeline Data</div>
+    <ul class="tool-list">
+      <li>Calibrated task durations by trade</li>
+      <li>Buffer recommendations from variance</li>
+      <li>Dependency sequencing patterns</li>
+      <li>Feeds into Create Schedule with AI</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Vendor Rankings (output of Learn from Vendors) -->
+<div class="box service-box" id="b-vendor-rank" style="left:980px; top:1380px; width:340px;"
+     data-tip="Ranked vendor list per trade based on price competitiveness and execution accuracy. Surfaced in Ask AI and estimate generation for vendor recommendations.">
+  <div class="box-header">
+    <span class="box-icon">⭐</span>
+    <span class="box-title">Vendor Rankings</span>
+    <span class="box-badge">Favored Vendors</span>
+  </div>
+  <div class="box-body">
+    <div class="routing-chip">Performance-Based Rankings</div>
+    <ul class="tool-list">
+      <li>Ranked vendors per trade</li>
+      <li>Price + execution composite score</li>
+      <li>Surfaced in Ask AI recommendations</li>
+      <li>Informs estimate vendor selection</li>
+    </ul>
+  </div>
+</div>
+
+
+</div>
+</div>
+
+<div id="tooltip" class="tooltip"></div>
+<div id="zoomBadge" class="zoom-badge">68%</div>
+
+<script src="diagram.js"></script>
+<script>
+  const diagram = initDiagram({
+    initialScale: 0.62, initialX: 20, initialY: -10,
+    fitScale: 0.40, fitX: 30, fitY: 0
+  });
+  renderNav('self-learning');
+  initTooltips();
+  initSelection();
+
+  /* ── Connections ────────────────────────────────── */
+  const svg = document.getElementById('svg');
+
+  // Semantic Engine ↔ Stores
+  drawArrow(svg, 'b-semantic', 'b-eventlog',
+    rc(document.getElementById('b-semantic')),
+    lc(document.getElementById('b-eventlog')),
+    'var(--blue)', false);
+
+  drawArrow(svg, 'b-semantic', 'b-graph',
+    rc(document.getElementById('b-semantic')),
+    lc(document.getElementById('b-graph')),
+    'var(--blue)', true);
+
+  drawArrow(svg, 'b-semantic', 'b-confidence',
+    rc(document.getElementById('b-semantic')),
+    lc(document.getElementById('b-confidence')),
+    'var(--blue)', true);
+
+  // Event Log → Graph → Confidence (materialization)
+  drawArrow(svg, 'b-eventlog', 'b-graph',
+    rc(document.getElementById('b-eventlog')),
+    lc(document.getElementById('b-graph')),
+    'var(--orange)', true);
+
+  drawArrow(svg, 'b-graph', 'b-confidence',
+    rc(document.getElementById('b-graph')),
+    lc(document.getElementById('b-confidence')),
+    'var(--orange)', true);
+
+  // Ontology → all stores
+  drawLine(svg, 'b-ontology', 'b-confidence',
+    lc(document.getElementById('b-ontology')),
+    rc(document.getElementById('b-confidence')),
+    'var(--cyan)', true);
+
+  // BizJet Events → Event Log
+  drawArrow(svg, 'b-events-in', 'b-eventlog',
+    tc(document.getElementById('b-events-in')),
+    bc(document.getElementById('b-eventlog')),
+    'var(--teal)', false);
+
+  // Semantic Engine → Context Bundles
+  drawArrow(svg, 'b-semantic', 'b-company-ctx',
+    bc(document.getElementById('b-semantic')),
+    tc(document.getElementById('b-company-ctx')),
+    'var(--purple)', false);
+
+  drawArrow(svg, 'b-semantic', 'b-project-ctx',
+    bc(document.getElementById('b-semantic')),
+    tc(document.getElementById('b-project-ctx')),
+    'var(--purple)', false);
+
+  // Context → AI Workflows
+  drawArrow(svg, 'b-company-ctx', 'b-est-gen',
+    bc(document.getElementById('b-company-ctx')),
+    tc(document.getElementById('b-est-gen')),
+    'var(--green)', true);
+
+  drawArrow(svg, 'b-project-ctx', 'b-sched-gen',
+    bc(document.getElementById('b-project-ctx')),
+    tc(document.getElementById('b-sched-gen')),
+    'var(--green)', true);
+
+  drawArrow(svg, 'b-causal', 'b-ask-ai',
+    bc(document.getElementById('b-causal')),
+    tc(document.getElementById('b-ask-ai')),
+    'var(--green)', true);
+
+  drawArrow(svg, 'b-company-ctx', 'b-ask-ai',
+    bc(document.getElementById('b-company-ctx')),
+    tc(document.getElementById('b-ask-ai')),
+    'var(--green)', true);
+
+  drawArrow(svg, 'b-events-in', 'b-other-ai',
+    bc(document.getElementById('b-events-in')),
+    tc(document.getElementById('b-other-ai')),
+    'var(--green)', true);
+
+  // Learn pipelines → outputs
+  drawArrow(svg, 'b-learn', 'b-price-table',
+    bc(document.getElementById('b-learn')),
+    tc(document.getElementById('b-price-table')),
+    'var(--green)', false);
+
+  drawArrow(svg, 'b-learn-sched', 'b-sched-bench',
+    bc(document.getElementById('b-learn-sched')),
+    tc(document.getElementById('b-sched-bench')),
+    'var(--green)', false);
+
+  drawArrow(svg, 'b-learn-vendor', 'b-vendor-rank',
+    bc(document.getElementById('b-learn-vendor')),
+    tc(document.getElementById('b-vendor-rank')),
+    'var(--green)', false);
+
+  // Outputs → AI Workflows (feedback loops)
+  drawArrow(svg, 'b-price-table', 'b-est-gen',
+    tc(document.getElementById('b-price-table')),
+    bc(document.getElementById('b-est-gen')),
+    'var(--yellow)', false);
+
+  drawArrow(svg, 'b-sched-bench', 'b-sched-gen',
+    tc(document.getElementById('b-sched-bench')),
+    bc(document.getElementById('b-sched-gen')),
+    'var(--yellow)', false);
+
+  drawArrow(svg, 'b-vendor-rank', 'b-ask-ai',
+    tc(document.getElementById('b-vendor-rank')),
+    bc(document.getElementById('b-ask-ai')),
+    'var(--yellow)', false);
+
+  // Price Table → Ask AI (accessible tool)
+  drawLine(svg, 'b-price-table', 'b-ask-ai',
+    tc(document.getElementById('b-price-table')),
+    bc(document.getElementById('b-ask-ai')),
+    'var(--yellow)', true);
+</script>
+
+</body>
+</html>
