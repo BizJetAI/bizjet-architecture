@@ -324,19 +324,73 @@
   </div>
 </div>
 
-<!-- AI / LLM -->
-<div class="box llm-box compact" id="b-ai" style="left:1040px; top:665px; width:180px;"
-     data-tip="AI/LLM integration with OpenAI and Google Gemini models.|Langfuse tracing for observability.">
+<!-- ═══════════════════════════════ GenAI Platform ═══════════════════════ -->
+<div class="sec-label" style="left:1040px; top:618px;">GenAI Platform</div>
+
+<div class="box llm-box" id="b-ai" style="left:1040px; top:650px; width:420px;"
+     data-tip="GenAI platform powering intelligent automation across the entire application.|Multi-model architecture with OpenAI GPT and Google Gemini. Langfuse tracing for full observability.">
   <div class="box-header">
     <span class="box-icon">🧠</span>
-    <span class="box-title">AI / LLM</span>
-    <span class="box-badge">OpenAI + Gemini</span>
+    <span class="box-title">GenAI</span>
+    <span class="box-badge">Multi-Model</span>
   </div>
   <div class="box-body">
     <ul class="tool-list">
-      <li>gpt-5.2, gpt-5-mini</li>
-      <li>Gemini 3 Flash</li>
-      <li>Langfuse tracing</li>
+      <li>OpenAI GPT — orchestration & generation</li>
+      <li>Google Gemini — specialized tasks</li>
+      <li>Langfuse tracing & observability</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Agents -->
+<div class="box agent-box" id="b-ai-agents" style="left:1040px; top:800px; width:200px;"
+     data-tip="Multi-agent system with orchestrator dispatching to 7 domain-specific sub-agents via flat routing.|18 function tools across project, estimate, schedule, lead, change order, todo, and file domains.">
+  <div class="box-header">
+    <span class="box-icon">🤖</span>
+    <span class="box-title">Agents</span>
+    <span class="box-badge">8 agents</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Orchestrator + 7 sub-agents</li>
+      <li>18 tools, flat routing</li>
+      <li>Critique & redirect agents</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Generative Workflows -->
+<div class="box gen-box" id="b-ai-workflows" style="left:1260px; top:800px; width:200px;"
+     data-tip="Generative AI workflows using generate-critique-refine loops.|5 domain pipelines for estimates, schedules, change orders, lead intake, and price table learning.">
+  <div class="box-header">
+    <span class="box-icon">⚡</span>
+    <span class="box-title">Workflows</span>
+    <span class="box-badge">5 pipelines</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Generate → Critique → Refine</li>
+      <li>Estimates, schedules, COs</li>
+      <li>Lead intake & pricing</li>
+    </ul>
+  </div>
+</div>
+
+<!-- Self-Learning Loop -->
+<div class="box ground-box" id="b-ai-learning" style="left:1100px; top:950px; width:280px;"
+     data-tip="Continuous self-learning loop that mines production data to improve AI quality over time.|Price table learning from historical estimates, critique feedback aggregation, RAG knowledge base auto-updating, and RAGAS evaluation scoring.">
+  <div class="box-header">
+    <span class="box-icon">🔄</span>
+    <span class="box-title">Self-Learning Loop</span>
+    <span class="box-badge">Continuous</span>
+  </div>
+  <div class="box-body">
+    <ul class="tool-list">
+      <li>Price learning from history</li>
+      <li>Critique feedback aggregation</li>
+      <li>RAG knowledge base updates</li>
+      <li>RAGAS evaluation scoring</li>
     </ul>
   </div>
 </div>
@@ -352,7 +406,7 @@
 <script>
 /* ── Page init ─────────────────────────────────── */
 renderNav('system-overview');
-const diagram = initDiagram({ initialScale: 0.78, initialX: 60, initialY: 20, fitScale: 0.7, fitX: 40, fitY: 0 });
+const diagram = initDiagram({ initialScale: 0.56, initialX: 30, initialY: 5, fitScale: 0.50, fitX: 20, fitY: 0 });
 initTooltips();
 
 /* ── Draw all edges ───────────────────────────── */
@@ -388,6 +442,21 @@ window.addEventListener('load', () => {
   drawArrow(svg, 'b-services', 'b-clerk',    bc($('b-services')), tc($('b-clerk')),    'var(--red)', true);
   drawArrow(svg, 'b-services', 'b-stripe',   bc($('b-services')), tc($('b-stripe')),   'var(--pink)', true);
   drawArrow(svg, 'b-services', 'b-ai',       bc($('b-services')), tc($('b-ai')),       'var(--purple)', true);
+
+  // GenAI → Agents & Workflows
+  drawArrow(svg, 'b-ai', 'b-ai-agents',    bc($('b-ai')),    tc($('b-ai-agents')),    'var(--purple)');
+  drawArrow(svg, 'b-ai', 'b-ai-workflows', bc($('b-ai')),    tc($('b-ai-workflows')), 'var(--purple)');
+
+  // Agents & Workflows → Self-Learning Loop
+  drawArrow(svg, 'b-ai-agents',    'b-ai-learning', bc($('b-ai-agents')),    tc($('b-ai-learning')), 'var(--cyan)');
+  drawArrow(svg, 'b-ai-workflows', 'b-ai-learning', bc($('b-ai-workflows')), tc($('b-ai-learning')), 'var(--cyan)');
+
+  // Database → Self-Learning Loop (feeds from production data)
+  drawArrow(svg, 'b-postgres', 'b-ai-learning', bc($('b-postgres')), lc($('b-ai-learning')), 'var(--orange)');
+  drawArrow(svg, 'b-vectordb', 'b-ai-learning', bc($('b-vectordb')), lc($('b-ai-learning')), 'var(--cyan)', true);
+
+  // Self-Learning Loop → GenAI (feedback loop back up)
+  drawArrow(svg, 'b-ai-learning', 'b-ai', rc($('b-ai-learning')), bc($('b-ai')), 'var(--green)');
 
   initSelection();
   diagram.apply();
